@@ -262,6 +262,9 @@ const CALENDAR_EVENTS: DayEvent[] = [
   { month: 11, day: 18, type: "autoconocimiento", label: "Autocon. – Puerto Natales" },
   { month: 11, day: 19, type: "autoconocimiento", label: "Autocon. – Puerto Natales" },
   { month: 11, day: 20, type: "autoconocimiento", label: "Autocon. – Puerto Natales" },
+
+  // Diciembre — Niño Interior Río Gallegos (regalo de Sentir)
+  { month: 11, day: 19, type: "nino", label: "Niño Interior – Río Gallegos" },
 ]
 
 // ── CALENDARIO 2027 ─────────────────────────────────────────

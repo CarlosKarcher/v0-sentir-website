@@ -540,6 +540,7 @@ function InscribirseForm() {
           <p className="text-muted-foreground text-lg">
             Tu solicitud para <strong>{tallerNombreSeleccionado}</strong> fue registrada exitosamente.
           </p>
+          {(precios?.precioFinal ?? 1) > 0 && (
           <div className="flex flex-col items-center gap-2">
             <p className="text-muted-foreground text-base">
               Enviar Comprobante de Transferencia al mail:
@@ -564,6 +565,7 @@ function InscribirseForm() {
               </button>
             </div>
           </div>
+          )}
           {(precios?.precioFinal ?? 1) > 0 ? (
             <p className="text-muted-foreground">
               La inscripción está Pendiente hasta recibir el comprobante de la transferencia por Mail.
@@ -573,6 +575,7 @@ function InscribirseForm() {
               Tu inscripción fue <strong>Confirmada</strong> automáticamente ya que el taller no tiene costo.
             </p>
           )}
+          {(precios?.precioFinal ?? 1) > 0 && (
           <div className="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-xl p-4 text-base text-left space-y-1">
             <p className="font-semibold text-amber-800 dark:text-amber-200">Datos de transferencia:</p>
             <p className="text-amber-700 dark:text-amber-300">Titular: <strong>{transferTitular}</strong></p>
@@ -592,6 +595,7 @@ function InscribirseForm() {
               </p>
             )}
           </div>
+          )}
           <a href={backUrl} className="inline-block text-primary underline hover:no-underline text-sm">
             Volver al inicio
           </a>

@@ -20,6 +20,12 @@ const TALLERES_LISTA = [
   { slug: "constelaciones-grupales",  nombre: "Constelaciones Grupales" },
 ]
 
+// Cartel especial que se muestra en la inscripción de un taller puntual (por UUID de la tabla talleres)
+const CARTELES_INSCRIPCION: Record<string, string> = {
+  // Sanando mi Niño Interior — Río Gallegos 19/12/2026 (gratis)
+  "78245f0f-7337-4cf6-8664-2a4be7743188": "Regalos de Sentir para toda la comunidad de Río Gallegos. Gracias infinitas.!!!",
+}
+
 // Talleres con prerequisito estricto: verifican columna en tabla miembros
 const REQUISITOS_ESTRICTOS: Record<string, { campoDB: string; tallerNombre: string; campoPropio?: string }> = {
   "transformacion": { campoDB: "taller_autoconocimiento", tallerNombre: "Taller de Autoconocimiento", campoPropio: "taller_transformacion" },
@@ -631,6 +637,13 @@ function InscribirseForm() {
               </div>
             </div>
           </div>
+
+          {/* Cartel especial del taller */}
+          {tallerData && CARTELES_INSCRIPCION[tallerData.id] && (
+            <div className="rounded-xl border-2 border-yellow-400 bg-purple-800 px-4 py-4 text-center text-lg sm:text-xl font-bold text-white shadow-lg">
+              🎁 {CARTELES_INSCRIPCION[tallerData.id]}
+            </div>
+          )}
 
           {/* Precio del taller */}
           {cargandoTaller && (

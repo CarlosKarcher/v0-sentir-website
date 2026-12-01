@@ -75,11 +75,6 @@ function EventCard({ event, talleresActivos, talleresMap }: { event: Event, tall
           <Badge variant={event.available ? "default" : "secondary"} className={event.available ? "bg-blue-900 text-white hover:bg-blue-800 border-blue-900" : ""}>{event.availabilityText}</Badge>
           <Badge variant="outline">{event.type}</Badge>
         </div>
-        {event.cartelRegalo && (
-          <div className="mb-2 rounded-lg border-2 border-yellow-400 bg-purple-800 px-3 py-2 text-center text-sm sm:text-base font-bold text-white shadow-md">
-            🎁 {event.cartelRegalo}
-          </div>
-        )}
         <CardTitle className="text-lg sm:text-xl">{event.title}</CardTitle>
         {event.subtitle && (
           event.subtitleHighlight
@@ -838,7 +833,6 @@ export function Events() {
     },
     {
       title: "Taller: \"Sanando mi Niño Interior\" - Río Gallegos",
-      cartelRegalo: "Regalos de Sentir para toda la comunidad de Río Gallegos. Gracias infinitas.!!!",
       date: "19 de Diciembre de 2026",
       time: "Sábado 19 de Diciembre, horario a confirmar",
       location: "Lugar a Confirmar",

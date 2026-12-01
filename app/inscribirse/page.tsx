@@ -349,6 +349,7 @@ function InscribirseForm() {
           cuotas,
           fechaInicioTaller: tallerData?.fecha_inicio ?? null,
           esPrecioGratis: (precios?.precioFinal ?? 1) === 0,
+          cartel: tallerData ? CARTELES_INSCRIPCION[tallerData.id] ?? null : null,
         }),
       })
       const emailData = await emailRes.json()

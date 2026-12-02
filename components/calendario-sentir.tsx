@@ -257,9 +257,6 @@ const CALENDAR_EVENTS: DayEvent[] = [
   { month: 11, day: 11, type: "transformacion", label: "Transfor. – Río Gallegos" },
   { month: 11, day: 12, type: "transformacion", label: "Transfor. – Río Gallegos" },
   { month: 11, day: 13, type: "transformacion", label: "Transfor. – Río Gallegos" },
-
-  // Diciembre — Niño Interior Río Gallegos (regalo de Sentir)
-  { month: 11, day: 19, type: "nino", label: "Niño Interior – Río Gallegos" },
 ]
 
 // ── CALENDARIO 2027 ─────────────────────────────────────────
@@ -268,6 +265,9 @@ const CALENDAR_EVENTS_2027: DayEvent[] = [
   { month: 0, day: 8, type: "autoconocimiento", label: "Autocon. – Río Grande" },
   { month: 0, day: 9, type: "autoconocimiento", label: "Autocon. – Río Grande" },
   { month: 0, day: 10, type: "autoconocimiento", label: "Autocon. – Río Grande" },
+
+  // Enero — Niño Interior Río Gallegos (regalo de Sentir)
+  { month: 0, day: 16, type: "nino", label: "Niño Interior – Río Gallegos" },
 
   // Enero — Autoconocimiento Puerto Montt
   { month: 0, day: 22, type: "autoconocimiento", label: "Autocon. – Puerto Montt" },

@@ -26,11 +26,24 @@ function ContadorSanando() {
   const [cantidad, setCantidad] = useState<number | null>(null)
 
   useEffect(() => {
-    supabase
-      .rpc("contar_inscriptos_taller", { p_taller_id: SANANDO_ENE27_ID })
-      .then(({ data, error }) => {
-        if (!error && typeof data === "number") setCantidad(data)
-      })
+    const cargar = () => {
+      supabase
+        .rpc("contar_inscriptos_taller", { p_taller_id: SANANDO_ENE27_ID })
+        .then(({ data, error }) => {
+          if (!error && typeof data === "number") setCantidad(data)
+        })
+    }
+    cargar()
+    // Se actualiza solo cada 15 segundos mientras la pestaña está visible, y al volver a la pestaña
+    const intervalo = setInterval(() => {
+      if (document.visibilityState === "visible") cargar()
+    }, 15000)
+    const alVolver = () => { if (document.visibilityState === "visible") cargar() }
+    document.addEventListener("visibilitychange", alVolver)
+    return () => {
+      clearInterval(intervalo)
+      document.removeEventListener("visibilitychange", alVolver)
+    }
   }, [])
 
   if (cantidad === null) return null

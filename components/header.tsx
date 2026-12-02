@@ -18,24 +18,22 @@ import {
 import { cn } from "@/lib/utils"
 import { AdminPanel } from "@/components/admin-panel"
 
-// Contador público de inscriptos — Sanando mi Niño Interior, Río Gallegos 16/01/2027 (temporal)
+// Contador público de inscriptos — Sanando mi Niño Interior, Río Gallegos 16/01/2027
+// Se quita a mano cuando Carlos lo pida (no desaparece solo)
 const SANANDO_ENE27_ID = "78245f0f-7337-4cf6-8664-2a4be7743188"
-const SANANDO_ENE27_HASTA = "2027-01-16"
 
 function ContadorSanando() {
   const [cantidad, setCantidad] = useState<number | null>(null)
-  const vigente = new Date().toISOString().slice(0, 10) <= SANANDO_ENE27_HASTA
 
   useEffect(() => {
-    if (!vigente) return
     supabase
       .rpc("contar_inscriptos_taller", { p_taller_id: SANANDO_ENE27_ID })
       .then(({ data, error }) => {
         if (!error && typeof data === "number") setCantidad(data)
       })
-  }, [vigente])
+  }, [])
 
-  if (!vigente || cantidad === null) return null
+  if (cantidad === null) return null
   return (
     <div className="flex flex-col items-end leading-none mt-1 text-purple-800 dark:text-purple-300">
       <span className="text-3xl font-extrabold tabular-nums">{cantidad}</span>

@@ -132,3 +132,12 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Contador Sanando: titila desde 50 inscriptos */
+@keyframes titilar {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.15; }
+}
+.titilar {
+  animation: titilar 1s ease-in-out infinite;
+}

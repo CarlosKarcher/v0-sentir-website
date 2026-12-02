@@ -34,10 +34,10 @@ function ContadorSanando() {
         })
     }
     cargar()
-    // Se actualiza solo cada 15 segundos mientras la pestaña está visible, y al volver a la pestaña
+    // Se actualiza solo cada 5 segundos mientras la pestaña está visible, y al volver a la pestaña
     const intervalo = setInterval(() => {
       if (document.visibilityState === "visible") cargar()
-    }, 15000)
+    }, 5000)
     const alVolver = () => { if (document.visibilityState === "visible") cargar() }
     document.addEventListener("visibilitychange", alVolver)
     return () => {

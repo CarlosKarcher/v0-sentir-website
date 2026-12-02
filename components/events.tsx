@@ -862,7 +862,7 @@ export function Events() {
       available: true,
       availabilityText: "Cupos disponibles",
       hasFlyer: true,
-      flyerImage: "/sanando diciembre 2026.jpeg",
+      flyerImage: "/sanando 2 enero 2027.jpeg",
       contactPhone: "+54 9 2966 595803",
       tallerSlug: "sanando-mi-nino-interior",
       tallerId: "78245f0f-7337-4cf6-8664-2a4be7743188",

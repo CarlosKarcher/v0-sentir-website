@@ -856,7 +856,7 @@ export function Events() {
       title: "Taller: \"Sanando mi Niño Interior\" - Río Gallegos",
       cartelRegalo: "Regalos de Sentir para toda la comunidad de Río Gallegos. Gracias infinitas.!!!",
       date: "16 de Enero de 2027",
-      time: "Sábado 16 de Enero, horario a confirmar",
+      time: "Sábado 16 de Enero, 14 a 20 Horas",
       location: "Lugar a Confirmar",
       type: "Otro Taller",
       available: true,

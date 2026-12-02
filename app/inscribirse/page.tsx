@@ -2,6 +2,7 @@
 
 import { useState, useEffect, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
+import { useCupoCompleto, esErrorCupoCompleto } from "@/lib/cupos"
 import { supabase } from "@/lib/supabase-client"
 import { useUser } from "@/lib/user-context"
 import { calcularPrecioFinal } from "@/types/database"
@@ -118,6 +119,9 @@ function InscribirseForm() {
   const transferAlias   = esBiodecodificacion ? "ckarcher.mp" : "coach.fercarcamo.mp"
 
   const [tallerData, setTallerData] = useState<Taller | null>(null)
+  const cupoCompletoAlCargar = useCupoCompleto(tallerData?.id)
+  const [cupoCompletoAlEnviar, setCupoCompletoAlEnviar] = useState(false)
+  const cupoCompleto = cupoCompletoAlCargar === true || cupoCompletoAlEnviar
   const [cargandoTaller, setCargandoTaller] = useState(false)
 
   const [nombre, setNombre] = useState("")
@@ -325,6 +329,11 @@ function InscribirseForm() {
     })
 
     if (insertError) {
+      if (esErrorCupoCompleto(insertError.message)) {
+        setCupoCompletoAlEnviar(true)
+        setEnviando(false)
+        return
+      }
       setError("Error al registrar la inscripción: " + insertError.message)
       setEnviando(false)
       return
@@ -476,6 +485,28 @@ function InscribirseForm() {
           <h2 className="text-2xl font-bold">
             Tu{nombre ? `, ${nombre},` : ""} Ya Viviste esta hermosa Experiencia.
           </h2>
+          <a
+            href={backUrl}
+            className="inline-block bg-blue-900 hover:bg-blue-800 text-white font-semibold py-3 px-6 rounded-xl transition-colors"
+          >
+            Volver al inicio
+          </a>
+        </div>
+      </main>
+    )
+  }
+
+  // Cupo completo
+  if (cupoCompleto && !exito) {
+    return (
+      <main className="flex-1 flex items-center justify-center p-6">
+        <div className="max-w-md w-full text-center space-y-6 py-12">
+          <div className="text-6xl">🙏</div>
+          <h2 className="text-2xl font-bold">Cupo completo</h2>
+          <p className="text-muted-foreground">
+            El <strong>{tallerNombreSeleccionado}</strong> ya completó su cupo de inscriptos, por eso la inscripción está cerrada.
+            ¡Gracias por tu interés! Si tenés alguna consulta, contactanos.
+          </p>
           <a
             href={backUrl}
             className="inline-block bg-blue-900 hover:bg-blue-800 text-white font-semibold py-3 px-6 rounded-xl transition-colors"

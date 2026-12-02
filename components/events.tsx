@@ -12,6 +12,7 @@ import { ImagePopup } from "@/components/ui/image-popup"
 import { useUser } from "@/lib/user-context"
 import { LoginModal } from "@/components/login-modal"
 import { supabase } from "@/lib/supabase-client"
+import { useCupoCompleto } from "@/lib/cupos"
 
 // Función helper para generar enlace de WhatsApp
 const getWhatsAppLink = (phoneNumber: string) => {
@@ -29,6 +30,7 @@ function EventCard({ event, talleresActivos, talleresMap }: { event: Event, tall
   // Resolver tallerId: usar el hardcodeado si existe, sino buscar por slug+sede en Supabase
   const resolvedTallerId = event.tallerId || (event.tallerSlug && event.sede ? talleresMap.get(`${event.tallerSlug}|${event.sede}`) : undefined)
   // Tiene precio cargado si su tallerId está en la lista de activos, o si no tiene tallerSlug (no es inscribible)
+  const cupoCompleto = useCupoCompleto(resolvedTallerId, 15000) === true
   const tienePrecio = !event.tallerSlug || (resolvedTallerId ? talleresActivos.has(resolvedTallerId) : false)
   const [flyerOpen, setFlyerOpen] = useState(false)
   const [imageError, setImageError] = useState(false)
@@ -72,7 +74,7 @@ function EventCard({ event, talleresActivos, talleresMap }: { event: Event, tall
     <Card className="overflow-hidden relative">
       <CardHeader>
         <div className="flex items-start justify-between gap-2 mb-2">
-          <Badge variant={event.available ? "default" : "secondary"} className={event.available ? "bg-blue-900 text-white hover:bg-blue-800 border-blue-900" : ""}>{event.availabilityText}</Badge>
+          <Badge variant={event.available && !cupoCompleto ? "default" : "secondary"} className={event.available && !cupoCompleto ? "bg-blue-900 text-white hover:bg-blue-800 border-blue-900" : ""}>{cupoCompleto ? "Cupos Agotados" : event.availabilityText}</Badge>
           <Badge variant="outline">{event.type}</Badge>
         </div>
         {event.cartelRegalo && (
@@ -225,7 +227,15 @@ function EventCard({ event, talleresActivos, talleresMap }: { event: Event, tall
         )}
         {event.tallerSlug && event.available && (
           <div className="pt-3">
-            {!tienePrecio ? (
+            {cupoCompleto ? (
+              <button
+                disabled
+                className="flex items-center justify-center gap-2 w-full bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400 font-semibold py-2 px-4 rounded-lg text-sm cursor-not-allowed"
+              >
+                <ClipboardList className="h-4 w-4" />
+                Cupo completo — Inscripción cerrada
+              </button>
+            ) : !tienePrecio ? (
               <button
                 disabled
                 className="flex items-center justify-center gap-2 w-full bg-gray-200 dark:bg-gray-700 text-gray-400 dark:text-gray-500 font-semibold py-2 px-4 rounded-lg text-sm cursor-not-allowed"

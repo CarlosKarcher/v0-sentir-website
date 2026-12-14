@@ -20,13 +20,15 @@ import { AdminPanel } from "@/components/admin-panel"
 
 // Contador público de inscriptos — Sanando mi Niño Interior, Río Gallegos 16/01/2027
 // Se quita a mano cuando Carlos lo pida (no desaparece solo)
-const SANANDO_ENE27_ID = "78245f0f-7337-4cf6-8664-2a4be7743188"
+import { SANANDO_ENE27_ID, SANANDO_REAPERTURA_MS, cupoMaximo } from "@/lib/cupos"
 
 function ContadorSanando() {
   const [cantidad, setCantidad] = useState<number | null>(null)
+  const [ahora, setAhora] = useState(() => Date.now())
 
   useEffect(() => {
     const cargar = () => {
+      setAhora(Date.now())
       supabase
         .rpc("contar_inscriptos_taller", { p_taller_id: SANANDO_ENE27_ID })
         .then(({ data, error }) => {
@@ -47,11 +49,18 @@ function ContadorSanando() {
   }, [])
 
   if (cantidad === null) return null
+  // Antes de la reapertura (14/12/2026 09:00 ARG): fijo en 60 con "Cupo completo".
+  // Desde la reapertura: inscriptos reales / 80, y "Cupo completo" al llegar a 80.
+  const reabierto = ahora >= SANANDO_REAPERTURA_MS
+  const cupo = cupoMaximo(SANANDO_ENE27_ID, ahora) ?? 80
+  const completo = cantidad >= cupo
   return (
     <div className="flex flex-col items-end leading-none mt-1 text-purple-800 dark:text-purple-300">
-      <span className={`text-3xl font-extrabold tabular-nums ${cantidad >= 50 ? "titilar" : ""}`}>{Math.min(cantidad, 60)}</span>
+      <span className={`text-3xl font-extrabold tabular-nums ${cantidad >= 50 ? "titilar" : ""}`}>
+        {reabierto ? `${cantidad} / ${cupo}` : Math.min(cantidad, 60)}
+      </span>
       <span className="text-xs font-semibold mt-0.5">Inscriptos en Sanando mi Niño</span>
-      {cantidad >= 60 && <span className="text-xs font-bold mt-0.5 text-red-600 dark:text-red-400">Cupo completo</span>}
+      {completo && <span className="text-xs font-bold mt-0.5 text-red-600 dark:text-red-400">Cupo completo</span>}
     </div>
   )
 }

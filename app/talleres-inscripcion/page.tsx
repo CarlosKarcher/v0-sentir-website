@@ -4,6 +4,7 @@ import { Header } from "@/components/header"
 import { ArrowLeft, ArrowRight } from "lucide-react"
 import { useEffect, useState } from "react"
 import { supabase } from "@/lib/supabase-client"
+import { cupoMaximo } from "@/lib/cupos"
 
 const NIVEL_POR_SLUG: Record<string, string> = {
   "autoconocimiento": "1er Nivel",
@@ -50,7 +51,18 @@ export default function TalleresInscripcionPage() {
             if (t.fecha_fin) return t.fecha_fin >= hoy
             return t.fecha_inicio >= hoy
           })
-          setTalleres(filtrados)
+          // Talleres con cupo: se ocultan si ya llegaron al máximo (ej. Sanando 16/01/2027)
+          Promise.all(filtrados.map(async t => {
+            const cupo = cupoMaximo(t.id)
+            if (!cupo) return t
+            const { data: n, error } = await supabase.rpc("contar_inscriptos_taller", { p_taller_id: t.id })
+            if (error || typeof n !== "number") return null
+            return n >= cupo ? null : t
+          })).then(lista => {
+            setTalleres(lista.filter((t): t is Taller => t !== null))
+            setCargando(false)
+          })
+          return
         }
         setCargando(false)
       })

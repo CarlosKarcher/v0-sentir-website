@@ -7,11 +7,14 @@ import { supabase } from "@/lib/supabase-client"
 export const SANANDO_ENE27_ID = "78245f0f-7337-4cf6-8664-2a4be7743188"
 // Reapertura con cupo ampliado: lunes 14/12/2026 a las 09:00 hora Argentina (UTC-3)
 export const SANANDO_REAPERTURA_MS = Date.parse("2026-12-14T09:00:00-03:00")
+// Segunda ampliación a cupo 90: lunes 14/12/2026 a las 12:00 hora Argentina
+export const SANANDO_AMPLIACION_90_MS = Date.parse("2026-12-14T12:00:00-03:00")
 
 // Cupos máximos por taller. Puede depender de la hora (se evalúa en cada consulta).
 // El límite real lo hace cumplir la base (trigger trg_cupo_nino_interior + función cupo_sanando()).
 const CUPOS: Record<string, (ahora: number) => number> = {
-  [SANANDO_ENE27_ID]: (ahora) => (ahora >= SANANDO_REAPERTURA_MS ? 80 : 60),
+  [SANANDO_ENE27_ID]: (ahora) =>
+    ahora >= SANANDO_AMPLIACION_90_MS ? 90 : ahora >= SANANDO_REAPERTURA_MS ? 80 : 60,
 }
 
 export function cupoMaximo(tallerId?: string | null, ahora = Date.now()): number | undefined {

@@ -281,6 +281,11 @@ const CALENDAR_EVENTS_2027: DayEvent[] = [
   // Marzo — Niño Interior Quequén/Necochea (libre y gratuito)
   { month: 2, day: 10, type: "nino", label: "Niño Interior – Quequén/Necochea" },
 
+  // Marzo — Autoconocimiento Quequén/Necochea
+  { month: 2, day: 12, type: "autoconocimiento", label: "Autocon. – Quequén/Necochea" },
+  { month: 2, day: 13, type: "autoconocimiento", label: "Autocon. – Quequén/Necochea" },
+  { month: 2, day: 14, type: "autoconocimiento", label: "Autocon. – Quequén/Necochea" },
+
   // Abril — Autoconocimiento El Calafate
   { month: 3, day: 2, type: "autoconocimiento", label: "Autocon. – El Calafate" },
   { month: 3, day: 3, type: "autoconocimiento", label: "Autocon. – El Calafate" },

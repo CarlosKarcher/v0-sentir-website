@@ -269,19 +269,14 @@ const CALENDAR_EVENTS_2027: DayEvent[] = [
   // Enero — Niño Interior Río Gallegos (regalo de Sentir)
   { month: 0, day: 16, type: "nino", label: "Niño Interior – Río Gallegos" },
 
-  // Enero — Autoconocimiento Puerto Montt
-  { month: 0, day: 22, type: "autoconocimiento", label: "Autocon. – Puerto Montt" },
-  { month: 0, day: 23, type: "autoconocimiento", label: "Autocon. – Puerto Montt" },
-  { month: 0, day: 24, type: "autoconocimiento", label: "Autocon. – Puerto Montt" },
-
   // Febrero — Autoconocimiento Río Gallegos
   { month: 1, day: 5, type: "autoconocimiento", label: "Autocon. – Río Gallegos" },
   { month: 1, day: 6, type: "autoconocimiento", label: "Autocon. – Río Gallegos" },
   { month: 1, day: 7, type: "autoconocimiento", label: "Autocon. – Río Gallegos" },
 
-  // Marzo — MyL 8 · 1ra Sala
-  { month: 2, day: 6, type: "myl", label: "MyL 8 - 1ra Sala." },
-  { month: 2, day: 7, type: "myl", label: "MyL 8 - 1ra Sala." },
+  // Marzo — Camino del Guerrero Quequén/Necochea
+  { month: 2, day: 6, type: "guerrero", label: "Camino del Guerrero – Quequén/Necochea" },
+  { month: 2, day: 7, type: "guerrero", label: "Camino del Guerrero – Quequén/Necochea" },
 
   // Abril — Autoconocimiento El Calafate
   { month: 3, day: 2, type: "autoconocimiento", label: "Autocon. – El Calafate" },

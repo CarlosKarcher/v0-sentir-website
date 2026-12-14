@@ -52,7 +52,7 @@ function ContadorSanando() {
   // Antes de la reapertura (14/12/2026 09:00 ARG): fijo en 60 con "Cupo completo".
   // Desde la reapertura: inscriptos reales / 80, y "Cupo completo" al llegar a 80.
   const reabierto = ahora >= SANANDO_REAPERTURA_MS
-  const cupo = cupoMaximo(SANANDO_ENE27_ID, ahora) ?? 90
+  const cupo = cupoMaximo(SANANDO_ENE27_ID, ahora) ?? 100
   const completo = cantidad >= cupo
   return (
     <div className="flex flex-col items-end leading-none mt-1 text-purple-800 dark:text-purple-300">

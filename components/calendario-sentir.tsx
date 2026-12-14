@@ -278,6 +278,9 @@ const CALENDAR_EVENTS_2027: DayEvent[] = [
   { month: 2, day: 6, type: "guerrero", label: "Camino del Guerrero – Quequén/Necochea" },
   { month: 2, day: 7, type: "guerrero", label: "Camino del Guerrero – Quequén/Necochea" },
 
+  // Marzo — Niño Interior Quequén/Necochea (libre y gratuito)
+  { month: 2, day: 10, type: "nino", label: "Niño Interior – Quequén/Necochea" },
+
   // Abril — Autoconocimiento El Calafate
   { month: 3, day: 2, type: "autoconocimiento", label: "Autocon. – El Calafate" },
   { month: 3, day: 3, type: "autoconocimiento", label: "Autocon. – El Calafate" },

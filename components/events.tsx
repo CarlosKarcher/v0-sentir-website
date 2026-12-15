@@ -963,7 +963,7 @@ export function Events() {
       level: "2do Nivel",
       contactPhone: "+54 9 2966 595803",
       tallerSlug: "transformacion",
-      tallerId: "0c41053a-844e-4e2e-8945-39a2fa03a14c",
+      tallerId: "6f28afc2-3900-4eb6-b2fd-43b2419bcb2b",
       sede: "Río Gallegos",
       fechaInicio: "2027-04-01",
       fechaFin: "2027-04-04",

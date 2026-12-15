@@ -984,6 +984,24 @@ export function Events() {
       fechaInicio: "2027-04-16",
       fechaFin: "2027-04-18",
     },
+    {
+      title: "Taller de MyL - 1ra Sala - Río Gallegos",
+      subtitle: "¡La cumbre! ¡La Consagración!",
+      date: "7 y 8 de Agosto 2027",
+      time: "Inicio: Sábado 7 de Agosto",
+      location: "Lugar a Confirmar",
+      type: "Taller de Liderazgo",
+      available: true,
+      availabilityText: "Cupos disponibles",
+      hasFlyer: false,
+      level: "3er Nivel",
+      contactPhone: "+54 9 2966 595803",
+      tallerSlug: "metas-y-logros",
+      tallerId: "ca8bffc9-b24b-4f9a-896e-546a3b9be999",
+      sede: "Río Gallegos",
+      fechaInicio: "2027-08-07",
+      fechaFin: "2027-08-08",
+    },
   ]
 
   const today = new Date().toISOString().split("T")[0]

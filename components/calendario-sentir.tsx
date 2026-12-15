@@ -304,6 +304,10 @@ const CALENDAR_EVENTS_2027: DayEvent[] = [
   // Septiembre — MyL 2da Sala Río Gallegos
   { month: 8, day: 4, type: "myl", label: "MyL - 2da Sala – Río Gallegos" },
   { month: 8, day: 5, type: "myl", label: "MyL - 2da Sala – Río Gallegos" },
+
+  // Octubre — MyL 3ra Sala Río Gallegos
+  { month: 9, day: 30, type: "myl", label: "MyL - 3ra Sala – Río Gallegos" },
+  { month: 9, day: 31, type: "myl", label: "MyL - 3ra Sala – Río Gallegos" },
 ]
 
 const EVENTS_BY_YEAR: Record<number, DayEvent[]> = {

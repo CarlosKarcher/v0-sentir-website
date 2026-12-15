@@ -1018,6 +1018,22 @@ export function Events() {
       fechaInicio: "2027-09-04",
       fechaFin: "2027-09-05",
     },
+    {
+      title: "Taller de MyL - 3ra Sala - Río Gallegos",
+      date: "30 y 31 de Octubre 2027",
+      time: "Inicio: Sábado 30 de Octubre",
+      location: "Lugar a Confirmar",
+      type: "Taller de Liderazgo",
+      available: true,
+      availabilityText: "Cupos disponibles",
+      hasFlyer: false,
+      level: "3er Nivel",
+      contactPhone: "+54 9 2966 595803",
+      tallerSlug: "metas-y-logros",
+      sede: "Río Gallegos",
+      fechaInicio: "2027-10-30",
+      fechaFin: "2027-10-31",
+    },
   ]
 
   const today = new Date().toISOString().split("T")[0]

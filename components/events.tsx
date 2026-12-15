@@ -953,8 +953,8 @@ export function Events() {
     },
     {
       title: "Taller de Autoconocimiento - El Calafate",
-      date: "2, 3 y 4 de Abril 2027",
-      time: "Inicio: Viernes 2 de Abril, 17:00 Horas",
+      date: "16, 17 y 18 de Abril 2027",
+      time: "Inicio: Viernes 16 de Abril, 17:00 Horas",
       location: "Lugar a Confirmar",
       type: "Taller de Liderazgo",
       available: true,
@@ -964,8 +964,8 @@ export function Events() {
       contactPhone: "+54 9 2966 595803",
       tallerSlug: "autoconocimiento",
       sede: "El Calafate",
-      fechaInicio: "2027-04-02",
-      fechaFin: "2027-04-04",
+      fechaInicio: "2027-04-16",
+      fechaFin: "2027-04-18",
     },
   ]
 

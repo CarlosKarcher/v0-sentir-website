@@ -287,9 +287,9 @@ const CALENDAR_EVENTS_2027: DayEvent[] = [
   { month: 2, day: 14, type: "autoconocimiento", label: "Autocon. – Quequén/Necochea" },
 
   // Abril — Autoconocimiento El Calafate
-  { month: 3, day: 2, type: "autoconocimiento", label: "Autocon. – El Calafate" },
-  { month: 3, day: 3, type: "autoconocimiento", label: "Autocon. – El Calafate" },
-  { month: 3, day: 4, type: "autoconocimiento", label: "Autocon. – El Calafate" },
+  { month: 3, day: 16, type: "autoconocimiento", label: "Autocon. – El Calafate" },
+  { month: 3, day: 17, type: "autoconocimiento", label: "Autocon. – El Calafate" },
+  { month: 3, day: 18, type: "autoconocimiento", label: "Autocon. – El Calafate" },
 ]
 
 const EVENTS_BY_YEAR: Record<number, DayEvent[]> = {

@@ -1002,6 +1002,22 @@ export function Events() {
       fechaInicio: "2027-08-07",
       fechaFin: "2027-08-08",
     },
+    {
+      title: "Taller de MyL - 2da Sala - Río Gallegos",
+      date: "4 y 5 de Septiembre 2027",
+      time: "Inicio: Sábado 4 de Septiembre",
+      location: "Lugar a Confirmar",
+      type: "Taller de Liderazgo",
+      available: true,
+      availabilityText: "Cupos disponibles",
+      hasFlyer: false,
+      level: "3er Nivel",
+      contactPhone: "+54 9 2966 595803",
+      tallerSlug: "metas-y-logros",
+      sede: "Río Gallegos",
+      fechaInicio: "2027-09-04",
+      fechaFin: "2027-09-05",
+    },
   ]
 
   const today = new Date().toISOString().split("T")[0]

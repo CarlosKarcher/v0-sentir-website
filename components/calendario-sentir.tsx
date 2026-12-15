@@ -286,6 +286,12 @@ const CALENDAR_EVENTS_2027: DayEvent[] = [
   { month: 2, day: 13, type: "autoconocimiento", label: "Autocon. – Quequén/Necochea" },
   { month: 2, day: 14, type: "autoconocimiento", label: "Autocon. – Quequén/Necochea" },
 
+  // Abril — Transformación Río Gallegos
+  { month: 3, day: 1, type: "transformacion", label: "Transfor. – Río Gallegos" },
+  { month: 3, day: 2, type: "transformacion", label: "Transfor. – Río Gallegos" },
+  { month: 3, day: 3, type: "transformacion", label: "Transfor. – Río Gallegos" },
+  { month: 3, day: 4, type: "transformacion", label: "Transfor. – Río Gallegos" },
+
   // Abril — Autoconocimiento El Calafate
   { month: 3, day: 16, type: "autoconocimiento", label: "Autocon. – El Calafate" },
   { month: 3, day: 17, type: "autoconocimiento", label: "Autocon. – El Calafate" },

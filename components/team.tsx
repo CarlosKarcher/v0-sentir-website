@@ -134,6 +134,7 @@ const team = [
       "Constelaciones Cuánticas Individuales",
       "Masajes Holísticos",
       "Reiki",
+      "Staff de Sentir",
     ],
     image: "/Monica Andrade.png",
     phone: "5492964500969",

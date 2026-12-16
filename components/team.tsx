@@ -33,6 +33,7 @@ const team = [
     role: "Representante de Sentir El Calafate",
     specialties: ["Staff de Sentir"],
     image: "/Rocio Albornoz el Calafate.jpeg",
+    phone: "5492966691967",
   },
   {
     name: "Maria Sol Diaz",

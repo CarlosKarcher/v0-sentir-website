@@ -37,7 +37,7 @@ const team = [
   },
   {
     name: "Carla Duarte",
-    role: "Terapeuta Holística.",
+    role: "Representante de Sentir en Quequén/Necochea",
     specialties: [
       "Coach Ontológico y Transformacional",
       "Master de Registros Akáshicos",

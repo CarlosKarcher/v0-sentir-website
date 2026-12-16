@@ -104,7 +104,7 @@ function EventCard({ event, talleresActivos, talleresMap }: { event: Event, tall
         </div>
         
         {/* Botones para Taller de Transformación */}
-        {(event.hasFlyer || event.contactPhone) && (
+        {(event.hasFlyer || event.contactPhone || event.contactos) && (
           <div className="flex flex-col sm:flex-row flex-wrap gap-2 pt-2 items-center justify-between">
             <div className="flex flex-col sm:flex-row flex-wrap gap-2">
               <Button 
@@ -180,7 +180,24 @@ function EventCard({ event, talleresActivos, talleresMap }: { event: Event, tall
                 </div>
               )}
               
-              {event.contactPhone && (
+              {event.contactos?.map((c) => (
+                <Button
+                  key={c.phone}
+                  variant="outline"
+                  size="sm"
+                  className="flex items-center gap-2"
+                  onClick={(e) => {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    window.open(getWhatsAppLink(c.phone), '_blank')
+                  }}
+                >
+                  <Phone className="h-4 w-4" />
+                  {c.nombre}
+                </Button>
+              ))}
+
+              {!event.contactos && event.contactPhone && (
                 event.contactWhatsappOnly ? (
                   <a
                     href={getWhatsAppLink(event.contactPhone)}
@@ -979,6 +996,10 @@ export function Events() {
       hasFlyer: false,
       level: "1er Nivel",
       contactPhone: "+54 9 2966 595803",
+      contactos: [
+        { nombre: "Rocío", phone: "5492966691967" },
+        { nombre: "Fernando", phone: "5492966595803" },
+      ],
       tallerSlug: "autoconocimiento",
       sede: "El Calafate",
       fechaInicio: "2027-04-16",

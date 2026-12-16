@@ -17,6 +17,7 @@ export interface Event {
   flyerImageAlt?: string
   level?: string
   contactPhone?: string
+  contactos?: { nombre: string; phone: string }[]  // varios contactos de WhatsApp, en orden (reemplaza a contactPhone)
   contactWhatsappOnly?: boolean  // mostrar solo icono WhatsApp, sin texto ni número
   tallerSlug?: string  // slug del taller en DB para inscripción
   tallerId?: string    // UUID del registro exacto en tabla talleres

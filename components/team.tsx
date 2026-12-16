@@ -56,6 +56,13 @@ const team = [
     phone: "5492966691967",
   },
   {
+    name: "Rocío Naivi Colina",
+    role: "Representante de Sentir Ciudad de Buenos Aires",
+    specialties: ["Staff de Sentir"],
+    image: "/Naivi Colina.jpeg",
+    imageFit: "top",
+  },
+  {
     name: "Maria Sol Diaz",
     role: "Prof. de Educación Física y Coach Ontológico",
     specialties: ["Entrenadora Personal", "Staff de Sentir"],
@@ -143,7 +150,7 @@ export function Team() {
                 <img
                   src={member.image || "/placeholder.svg"}
                   alt={member.name}
-                  className={`w-full h-full hover:scale-105 transition-transform mx-auto block ${(member as any).imageFit === "contain" ? "object-contain" : "object-cover object-center"}`}
+                  className={`w-full h-full hover:scale-105 transition-transform mx-auto block ${(member as any).imageFit === "contain" ? "object-contain" : (member as any).imageFit === "top" ? "object-cover object-top" : "object-cover object-center"}`}
                 />
               </div>
               <CardContent className="pt-6">

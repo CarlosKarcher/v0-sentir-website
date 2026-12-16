@@ -985,7 +985,7 @@ export function Events() {
       fechaFin: "2027-04-18",
     },
     {
-      title: "Taller de MyL - 1ra Sala - Río Gallegos",
+      title: "Taller de MyL 8 - 1ra Sala - Río Gallegos",
       subtitle: "¡La cumbre! ¡La Consagración!",
       date: "7 y 8 de Agosto 2027",
       time: "Inicio: Sábado 7 de Agosto",
@@ -1003,7 +1003,7 @@ export function Events() {
       fechaFin: "2027-08-08",
     },
     {
-      title: "Taller de MyL - 2da Sala - Río Gallegos",
+      title: "Taller de MyL 8 - 2da Sala - Río Gallegos",
       date: "4 y 5 de Septiembre 2027",
       time: "Inicio: Sábado 4 de Septiembre",
       location: "Lugar a Confirmar",
@@ -1019,7 +1019,7 @@ export function Events() {
       fechaFin: "2027-09-05",
     },
     {
-      title: "Taller de MyL - 3ra Sala - Río Gallegos",
+      title: "Taller de MyL 8 - 3ra Sala - Río Gallegos",
       date: "30 y 31 de Octubre 2027",
       time: "Inicio: Sábado 30 de Octubre",
       location: "Lugar a Confirmar",

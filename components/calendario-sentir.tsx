@@ -298,16 +298,16 @@ const CALENDAR_EVENTS_2027: DayEvent[] = [
   { month: 3, day: 18, type: "autoconocimiento", label: "Autocon. – El Calafate" },
 
   // Agosto — MyL 1ra Sala Río Gallegos
-  { month: 7, day: 7, type: "myl", label: "MyL - 1ra Sala – Río Gallegos" },
-  { month: 7, day: 8, type: "myl", label: "MyL - 1ra Sala – Río Gallegos" },
+  { month: 7, day: 7, type: "myl", label: "MyL 8 - 1ra Sala – Río Gallegos" },
+  { month: 7, day: 8, type: "myl", label: "MyL 8 - 1ra Sala – Río Gallegos" },
 
   // Septiembre — MyL 2da Sala Río Gallegos
-  { month: 8, day: 4, type: "myl", label: "MyL - 2da Sala – Río Gallegos" },
-  { month: 8, day: 5, type: "myl", label: "MyL - 2da Sala – Río Gallegos" },
+  { month: 8, day: 4, type: "myl", label: "MyL 8 - 2da Sala – Río Gallegos" },
+  { month: 8, day: 5, type: "myl", label: "MyL 8 - 2da Sala – Río Gallegos" },
 
   // Octubre — MyL 3ra Sala Río Gallegos
-  { month: 9, day: 30, type: "myl", label: "MyL - 3ra Sala – Río Gallegos" },
-  { month: 9, day: 31, type: "myl", label: "MyL - 3ra Sala – Río Gallegos" },
+  { month: 9, day: 30, type: "myl", label: "MyL 8 - 3ra Sala – Río Gallegos" },
+  { month: 9, day: 31, type: "myl", label: "MyL 8 - 3ra Sala – Río Gallegos" },
 ]
 
 const EVENTS_BY_YEAR: Record<number, DayEvent[]> = {

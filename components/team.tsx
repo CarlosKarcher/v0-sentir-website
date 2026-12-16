@@ -125,6 +125,20 @@ const team = [
     image: "/Carlos Esparza Coach.jpeg",
     phone: "5492262639406",
   },
+  {
+    name: "Mónica Susana Andrade",
+    role: "Terapeuta Holística - Río Grande",
+    specialties: [
+      "Registros Akáshicos presencial y a distancia",
+      "Meditaciones - Desbloqueo de Chakras",
+      "Constelaciones Cuánticas Individuales",
+      "Masajes Holísticos",
+      "Reiki",
+    ],
+    image: "/Monica Andrade.png",
+    phone: "5492964500969",
+    instagram: "https://www.instagram.com/espaciogalaregistros/",
+  },
 ]
 
 export function Team() {

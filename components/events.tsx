@@ -243,7 +243,7 @@ function EventCard({ event, talleresActivos, talleresMap }: { event: Event, tall
                 <ClipboardList className="h-4 w-4" />
                 Precio no disponible aún
               </button>
-            ) : event.sede === "Punta Arenas" || event.sede === "Puerto Natales" ? (
+            ) : event.sinInscripcion || event.sede === "Punta Arenas" || event.sede === "Puerto Natales" ? (
               <button
                 disabled
                 className="flex items-center justify-center gap-2 w-full bg-gray-200 dark:bg-gray-700 text-gray-400 dark:text-gray-500 font-semibold py-2 px-4 rounded-lg text-sm cursor-not-allowed"
@@ -1004,6 +1004,7 @@ export function Events() {
     },
     {
       title: "Taller de MyL 8 - 2da Sala - Río Gallegos",
+      sinInscripcion: true,
       date: "4 y 5 de Septiembre 2027",
       time: "Inicio: Sábado 4 de Septiembre",
       location: "Lugar a Confirmar",
@@ -1020,6 +1021,7 @@ export function Events() {
     },
     {
       title: "Taller de MyL 8 - 3ra Sala - Río Gallegos",
+      sinInscripcion: true,
       date: "30 y 31 de Octubre 2027",
       time: "Inicio: Sábado 30 de Octubre",
       location: "Lugar a Confirmar",

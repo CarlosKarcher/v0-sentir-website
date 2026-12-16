@@ -25,6 +25,7 @@ export interface Event {
   fechaFin?: string    // YYYY-MM-DD — último día del evento; si ya pasó se mueve automáticamente a Realizados
   cartelRegalo?: string // cartel destacado que se muestra solo en este evento
   inscripcionHasta?: string // YYYY-MM-DD — mantiene el evento en Próximos (inscripción abierta) hasta esta fecha aunque ya haya terminado
+  sinInscripcion?: boolean  // muestra el botón de inscripción deshabilitado ("Inscripción no disponible")
 }
 
 export interface WrittenTestimonial {

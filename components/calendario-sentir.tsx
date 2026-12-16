@@ -261,11 +261,6 @@ const CALENDAR_EVENTS: DayEvent[] = [
 
 // ── CALENDARIO 2027 ─────────────────────────────────────────
 const CALENDAR_EVENTS_2027: DayEvent[] = [
-  // Enero — Autoconocimiento Río Grande
-  { month: 0, day: 8, type: "autoconocimiento", label: "Autocon. – Río Grande" },
-  { month: 0, day: 9, type: "autoconocimiento", label: "Autocon. – Río Grande" },
-  { month: 0, day: 10, type: "autoconocimiento", label: "Autocon. – Río Grande" },
-
   // Enero — Niño Interior Río Gallegos (regalo de Sentir)
   { month: 0, day: 16, type: "nino", label: "Niño Interior – Río Gallegos" },
 

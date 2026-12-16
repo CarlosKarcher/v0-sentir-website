@@ -56,7 +56,7 @@ const team = [
     phone: "5492966691967",
   },
   {
-    name: "Rocío Naivi Colina",
+    name: "Naivi Colina",
     role: "Representante de Sentir Ciudad de Buenos Aires",
     specialties: ["Staff de Sentir"],
     image: "/Naivi Colina.jpeg",

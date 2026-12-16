@@ -22,11 +22,31 @@ const team = [
     phone: "5492966211547",
   },
   {
+    name: "Marcelo Dalla Longa",
+    role: "Coach Transformacional",
+    specialties: ["Abordajes Vibroacústicos", "Biodecodificación"],
+    image: "/images/Marcelo Dalla Longa.jpg",
+    phone: "5492975152081",
+  },
+  {
     name: "Vanesa Miranda",
     role: "Representante de Sentir Punta Arenas",
     specialties: ["Staff de Sentir"],
     image: "/images/Vanesa Miranda.png",
     phone: "56961130835",
+  },
+  {
+    name: "Carla Duarte",
+    role: "Terapeuta Holística.",
+    specialties: [
+      "Coach Ontológico y Transformacional",
+      "Master de Registros Akáshicos",
+      "Entrenadora en Tarot terapéutico",
+    ],
+    image: "/Carla-Duarte.jpeg",
+    phones: [{ name: "Carla", phone: "5491167066630" }],
+    facebook: "https://www.facebook.com/carlaandrea.duarte.357/",
+    instagram: "https://www.instagram.com/carladu_arte/",
   },
   {
     name: "Rocío Albornoz",
@@ -50,13 +70,6 @@ const team = [
     phone: "5492966675729",
   },
   {
-    name: "Marcelo Dalla Longa",
-    role: "Coach Transformacional",
-    specialties: ["Abordajes Vibroacústicos", "Biodecodificación"],
-    image: "/images/Marcelo Dalla Longa.jpg",
-    phone: "5492975152081",
-  },
-  {
     name: "Mariela Devetac",
     role: "Instructora de Gimnasia Aeróbica y localizada",
     specialties: ["Staff de Sentir"],
@@ -69,19 +82,6 @@ const team = [
     specialties: ["Staff de Sentir"],
     image: "/images/Angelica Caicheo.jpg",
     phone: "5492966232480",
-  },
-  {
-    name: "Carla Duarte",
-    role: "Terapeuta Holística.",
-    specialties: [
-      "Coach Ontológico y Transformacional",
-      "Master de Registros Akáshicos",
-      "Entrenadora en Tarot terapéutico",
-    ],
-    image: "/Carla-Duarte.jpeg",
-    phones: [{ name: "Carla", phone: "5491167066630" }],
-    facebook: "https://www.facebook.com/carlaandrea.duarte.357/",
-    instagram: "https://www.instagram.com/carladu_arte/",
   },
   {
     name: "Karen Romero",

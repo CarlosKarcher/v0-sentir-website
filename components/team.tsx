@@ -110,7 +110,7 @@ const team = [
   {
     name: "Ximena Medina",
     role: "Terapeuta Holística",
-    specialties: ["Reiki y Péndulo Evolutivo"],
+    specialties: ["Reiki y Péndulo Evolutivo", "Staff de Sentir"],
     image: "/Xime Medina.jpeg",
     phone: "5492966707629",
   },

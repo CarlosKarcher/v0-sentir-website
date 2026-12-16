@@ -29,6 +29,12 @@ const team = [
     phone: "56961130835",
   },
   {
+    name: "Rocío Albornoz",
+    role: "Representante de Sentir El Calafate",
+    specialties: ["Staff de Sentir"],
+    image: "/Rocio Albornoz el Calafate.jpeg",
+  },
+  {
     name: "Maria Sol Diaz",
     role: "Prof. de Educación Física y Coach Ontológico",
     specialties: ["Entrenadora Personal", "Staff de Sentir"],

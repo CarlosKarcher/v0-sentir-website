@@ -1760,15 +1760,24 @@ function TablaInscripciones({
   const [guardandoAbandono, setGuardandoAbandono] = useState<string | null>(null)
   const [ordenNombre, setOrdenNombre] = useState<"none" | "asc" | "desc">("none")
 
-  const toggleOrdenNombre = () => setOrdenNombre(o => o === "none" ? "asc" : o === "asc" ? "desc" : "none")
+  const [ordenFecha, setOrdenFecha] = useState<"none" | "asc" | "desc">(modoMoroso ? "asc" : "none")
 
-  const inscripcionesSorted = ordenNombre === "none"
-    ? inscripciones
-    : [...inscripciones].sort((a, b) => {
+  const toggleOrdenNombre = () => { setOrdenFecha("none"); setOrdenNombre(o => o === "none" ? "asc" : o === "asc" ? "desc" : "none") }
+  const toggleOrdenFecha = () => { setOrdenNombre("none"); setOrdenFecha(o => o === "asc" ? "desc" : "asc") }
+
+  const inscripcionesSorted = ordenNombre !== "none"
+    ? [...inscripciones].sort((a, b) => {
         const na = `${a.nombre} ${a.apellido}`.toLowerCase()
         const nb = `${b.nombre} ${b.apellido}`.toLowerCase()
         return ordenNombre === "asc" ? na.localeCompare(nb, "es") : nb.localeCompare(na, "es")
       })
+    : ordenFecha !== "none"
+    ? [...inscripciones].sort((a, b) => {
+        const fa = a.taller_fecha_inicio ?? ""
+        const fb = b.taller_fecha_inicio ?? ""
+        return ordenFecha === "asc" ? fa.localeCompare(fb) : fb.localeCompare(fa)
+      })
+    : inscripciones
 
   const getAbandono = (ins: InscripcionConTaller) =>
     ins.id in abandonoPendiente ? abandonoPendiente[ins.id]
@@ -2178,7 +2187,11 @@ function TablaInscripciones({
             <th className="text-left px-2 py-2 font-semibold whitespace-nowrap sticky z-30 bg-background border-r border-border/40 cursor-pointer select-none hover:text-blue-700 transition-colors" style={{ left: 170 }} onClick={toggleOrdenNombre}>
               Nombre{ordenNombre === "asc" ? " ▲" : ordenNombre === "desc" ? " ▼" : " ⇅"}
             </th>
-            {modoMoroso && <th className="text-left px-2 py-2 font-semibold whitespace-nowrap">Fecha taller</th>}
+            {modoMoroso && (
+              <th className="text-left px-2 py-2 font-semibold whitespace-nowrap cursor-pointer select-none hover:text-blue-700 transition-colors" onClick={toggleOrdenFecha}>
+                Fecha taller{ordenFecha === "asc" ? " ▲" : ordenFecha === "desc" ? " ▼" : " ⇅"}
+              </th>
+            )}
             <th className="text-left px-2 py-2 font-semibold whitespace-nowrap">Miembro</th>
             <th className="text-left px-2 py-2 font-semibold whitespace-nowrap">Enrolador</th>
             <th className="text-left px-2 py-2 font-semibold whitespace-nowrap">Email</th>

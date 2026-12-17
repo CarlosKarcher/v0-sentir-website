@@ -992,7 +992,7 @@ export function Events() {
     {
       title: "El Camino del Guerrero - Río Gallegos",
       date: "8 y 9 de Mayo 2027",
-      time: "Inicio: Sábado 8 de Mayo, Horario a Confirmar",
+      time: "Inicio: Sábado 8 de Mayo, 16:00 Horas",
       location: "Lugar a Confirmar",
       type: "Otro Taller",
       available: true,

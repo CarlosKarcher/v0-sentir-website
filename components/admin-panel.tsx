@@ -1504,10 +1504,7 @@ export function AdminPanel({ isOpen, onClose, adminCaracteristica, adminNumero }
                     if (morososVistos.has(dedupKey)) return false
                     morososVistos.add(dedupKey)
                     return true
-                  }).sort((a, b) => {
-                    const orden: Record<string, number> = { pendiente: 0, confirmado: 1, cancelado: 2 }
-                    return (orden[a.estado] ?? 3) - (orden[b.estado] ?? 3)
-                  })
+                  }).sort((a, b) => (a.taller_fecha_inicio ?? "").localeCompare(b.taller_fecha_inicio ?? ""))
                   const totalDeuda = morosos.reduce((acc, i) => {
                     const precio = i.precio_inscripto ?? calcularPrecioFinal({ precio: i.taller_precio, descuento_tipo: i.taller_descuento_tipo, descuento_valor: i.taller_descuento_valor }).precioFinal
                     const pagado = i.monto_pagado ?? 0
@@ -2181,6 +2178,7 @@ function TablaInscripciones({
             <th className="text-left px-2 py-2 font-semibold whitespace-nowrap sticky z-30 bg-background border-r border-border/40 cursor-pointer select-none hover:text-blue-700 transition-colors" style={{ left: 170 }} onClick={toggleOrdenNombre}>
               Nombre{ordenNombre === "asc" ? " ▲" : ordenNombre === "desc" ? " ▼" : " ⇅"}
             </th>
+            {modoMoroso && <th className="text-left px-2 py-2 font-semibold whitespace-nowrap">Fecha taller</th>}
             <th className="text-left px-2 py-2 font-semibold whitespace-nowrap">Miembro</th>
             <th className="text-left px-2 py-2 font-semibold whitespace-nowrap">Enrolador</th>
             <th className="text-left px-2 py-2 font-semibold whitespace-nowrap">Email</th>
@@ -2235,6 +2233,13 @@ function TablaInscripciones({
                     )}
                   </div>
                 </td>
+                {modoMoroso && (
+                  <td className="px-2 py-2 whitespace-nowrap text-xs font-semibold">
+                    {ins.taller_fecha_inicio
+                      ? (() => { const [y, m, d] = ins.taller_fecha_inicio.substring(0, 10).split("-"); return `${parseInt(d)}/${parseInt(m)}/${y}` })()
+                      : "—"}
+                  </td>
+                )}
                 <td className="px-2 py-2 whitespace-nowrap text-xs text-muted-foreground">{ins.nombre_miembro || "—"}</td>
                 <td className="px-2 py-2 whitespace-nowrap text-xs text-muted-foreground">
                   {ins.enrolador_nombre

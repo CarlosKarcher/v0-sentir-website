@@ -57,7 +57,7 @@ function ContadorSanando() {
   return (
     <div className="flex flex-col items-end leading-none mt-1 text-purple-800 dark:text-purple-300">
       <span className={`text-3xl font-extrabold tabular-nums ${cantidad >= 50 ? "titilar" : ""}`}>
-        {reabierto ? `${cantidad} / ${cupo}` : Math.min(cantidad, 60)}
+        {reabierto ? `${Math.min(cantidad, cupo)} / ${cupo}` : Math.min(cantidad, 60)}
       </span>
       <span className="text-xs font-semibold mt-0.5">Inscriptos en Sanando mi Niño</span>
       {completo && <span className="text-xs font-bold mt-0.5 text-red-600 dark:text-red-400">Cupo completo</span>}    </div>

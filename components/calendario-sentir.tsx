@@ -295,6 +295,10 @@ const CALENDAR_EVENTS_2027: DayEvent[] = [
   // Abril — Niño Interior Punta Arenas
   { month: 3, day: 23, type: "nino", label: "Niño Interior – Punta Arenas" },
 
+  // Abril — Camino del Guerrero Punta Arenas
+  { month: 3, day: 24, type: "guerrero", label: "Camino del Guerrero – Punta Arenas" },
+  { month: 3, day: 25, type: "guerrero", label: "Camino del Guerrero – Punta Arenas" },
+
   // Mayo — Camino del Guerrero Río Gallegos
   { month: 4, day: 8, type: "guerrero", label: "Camino del Guerrero – Río Gallegos" },
   { month: 4, day: 9, type: "guerrero", label: "Camino del Guerrero – Río Gallegos" },

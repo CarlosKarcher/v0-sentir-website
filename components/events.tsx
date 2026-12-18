@@ -978,7 +978,8 @@ export function Events() {
       type: "Taller de Liderazgo",
       available: true,
       availabilityText: "Cupos disponibles",
-      hasFlyer: false,
+      hasFlyer: true,
+      flyerImage: "/auto el calafate abril 2027.jpeg",
       level: "1er Nivel",
       contactPhone: "+54 9 2966 595803",
       contactos: [

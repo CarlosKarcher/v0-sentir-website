@@ -292,6 +292,9 @@ const CALENDAR_EVENTS_2027: DayEvent[] = [
   { month: 3, day: 17, type: "autoconocimiento", label: "Autocon. – El Calafate" },
   { month: 3, day: 18, type: "autoconocimiento", label: "Autocon. – El Calafate" },
 
+  // Abril — Niño Interior Punta Arenas
+  { month: 3, day: 23, type: "nino", label: "Niño Interior – Punta Arenas" },
+
   // Mayo — Camino del Guerrero Río Gallegos
   { month: 4, day: 8, type: "guerrero", label: "Camino del Guerrero – Río Gallegos" },
   { month: 4, day: 9, type: "guerrero", label: "Camino del Guerrero – Río Gallegos" },

@@ -1166,7 +1166,7 @@ export function Events() {
         )}
 
         {/* Formaciones 2027 */}
-        <div className="mt-12 sm:mt-16" id="formaciones">
+        <div className="mt-12 sm:mt-16 scroll-mt-24" id="formaciones">
           <div className="max-w-3xl mx-auto text-center mb-8 sm:mb-12">
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-3 sm:mb-4 text-balance">Formaciones 2.027</h2>
           </div>

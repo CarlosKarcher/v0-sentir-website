@@ -10,6 +10,8 @@ interface UserContextType {
   nombre: string | null
   nroMiembro: number | null
   esAdmin: boolean
+  // Acceso de solo lectura a los inscriptos de una formación (slug), ej. Carla → formacion-mujer-medicina
+  visorFormacion: string | null
   adminCelular: { caracteristica: string; numero: string }
   email: string | null
   // Nuestra Esencia: miembro con al menos un taller (las constelaciones no cuentan) o administrador
@@ -23,6 +25,7 @@ const UserContext = createContext<UserContextType>({
   nombre: null,
   nroMiembro: null,
   esAdmin: false,
+  visorFormacion: null,
   adminCelular: { caracteristica: "", numero: "" },
   email: null,
   puedeEsencia: false,
@@ -60,6 +63,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   const [nombre, setNombre] = useState<string | null>(null)
   const [nroMiembro, setNroMiembro] = useState<number | null>(null)
   const [esAdmin, setEsAdmin] = useState(false)
+  const [visorFormacion, setVisorFormacion] = useState<string | null>(null)
   const [adminCelular, setAdminCelular] = useState({ caracteristica: "", numero: "" })
   const [email, setEmail] = useState<string | null>(null)
   const [puedeEsencia, setPuedeEsencia] = useState(false)
@@ -75,6 +79,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
       setNombre(data.nombre_gafete || data.nombre_apellido?.split(" ")[0] || null)
       setNroMiembro(data.numero ?? null)
       setEsAdmin(data.es_admin ?? false)
+      setVisorFormacion(data.visor_formacion_slug ?? null)
       setAdminCelular({
         caracteristica: data.celular_caracteristica || "",
         numero: data.celular_numero || "",
@@ -105,6 +110,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
       setNombre(data.nombre_gafete || data.nombre_apellido?.split(" ")[0] || null)
       setNroMiembro(data.numero ?? null)
       setEsAdmin(data.es_admin ?? false)
+      setVisorFormacion(data.visor_formacion_slug ?? null)
       setAdminCelular({
         caracteristica: data.celular_caracteristica || "",
         numero: data.celular_numero || "",
@@ -124,13 +130,14 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     setNombre(null)
     setNroMiembro(null)
     setEsAdmin(false)
+    setVisorFormacion(null)
     setAdminCelular({ caracteristica: "", numero: "" })
     setEmail(null)
     setPuedeEsencia(false)
   }
 
   return (
-    <UserContext.Provider value={{ estado, nombre, nroMiembro, esAdmin, adminCelular, email, puedeEsencia, loginWithEmail, logout }}>
+    <UserContext.Provider value={{ estado, nombre, nroMiembro, esAdmin, visorFormacion, adminCelular, email, puedeEsencia, loginWithEmail, logout }}>
       {children}
     </UserContext.Provider>
   )

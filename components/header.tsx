@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/navigation-menu"
 import { cn } from "@/lib/utils"
 import { AdminPanel } from "@/components/admin-panel"
+import { FormacionVisor } from "@/components/formacion-visor"
 
 // Contador público de inscriptos — Sanando mi Niño Interior, Río Gallegos 16/01/2027
 // Se quita a mano cuando Carlos lo pida (no desaparece solo)
@@ -72,8 +73,9 @@ interface HeaderProps {
 export function Header({ onAnotate }: HeaderProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [adminPanelOpen, setAdminPanelOpen] = useState(false)
+  const [visorOpen, setVisorOpen] = useState(false)
   const [loginOpen, setLoginOpen] = useState(false)
-  const { estado, nombre, nroMiembro, esAdmin, adminCelular, puedeEsencia, logout } = useUser()
+  const { estado, nombre, nroMiembro, esAdmin, visorFormacion, adminCelular, puedeEsencia, logout } = useUser()
 
   const logueado = estado === "registrado" || estado === "sin_registro"
 
@@ -322,6 +324,14 @@ export function Header({ onAnotate }: HeaderProps) {
               Admin
             </button>
           )}
+          {!esAdmin && visorFormacion && (
+            <button
+              onClick={() => setVisorOpen(true)}
+              className="inline-flex items-center gap-1 text-xs font-semibold bg-blue-900 hover:bg-blue-800 text-white px-3 py-1.5 rounded-lg transition-colors"
+            >
+              Inscriptos Formación
+            </button>
+          )}
           {/* Desktop: botón Ingresar / Salir */}
           {estado !== "cargando" && (
             !logueado ? (
@@ -378,6 +388,11 @@ export function Header({ onAnotate }: HeaderProps) {
                 {esAdmin && (
                   <button onClick={() => { setIsOpen(false); setAdminPanelOpen(true) }} className="mt-2 w-full text-left text-lg font-bold text-white bg-blue-900 hover:bg-blue-800 px-4 py-3 rounded-lg transition-colors">
                     Admin
+                  </button>
+                )}
+                {!esAdmin && visorFormacion && (
+                  <button onClick={() => { setIsOpen(false); setVisorOpen(true) }} className="mt-2 w-full text-left text-lg font-bold text-white bg-blue-900 hover:bg-blue-800 px-4 py-3 rounded-lg transition-colors">
+                    Inscriptos Formación
                   </button>
                 )}
 
@@ -439,6 +454,15 @@ export function Header({ onAnotate }: HeaderProps) {
         onClose={() => setAdminPanelOpen(false)}
         adminCaracteristica={adminCelular.caracteristica}
         adminNumero={adminCelular.numero}
+      />
+    )}
+
+    {!esAdmin && visorFormacion && (
+      <FormacionVisor
+        isOpen={visorOpen}
+        onClose={() => setVisorOpen(false)}
+        caracteristica={adminCelular.caracteristica}
+        numero={adminCelular.numero}
       />
     )}
 

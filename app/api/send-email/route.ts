@@ -57,7 +57,7 @@ export async function POST(req: NextRequest) {
     // Mismo criterio que la página de inscripción: Biodecodificación cobra a otro alias
     const esBiodecodificacion =
       body.tallerSlug === "biodecodificacion" || /biodecodif/i.test(String(tallerNombre ?? ""))
-    const aliasPago = esBiodecodificacion ? "ckarcher.mp" : "coach.fercarcamo.mp"
+    const aliasPago = body.tallerSlug === "formacion-mujer-medicina" ? "carladu.arte" : esBiodecodificacion ? "ckarcher.mp" : "coach.fercarcamo.mp"
     const mostrarAlias = !esPrecioGratis && precioFinal > 0 && modalidadPago !== "tarjeta"
 
     const { error } = await resend.emails.send({

@@ -114,9 +114,10 @@ function InscribirseForm() {
 
   // Datos de transferencia según el evento
   const esBiodecodificacion = tallerSlug === "biodecodificacion"
-  const transferTitular = esBiodecodificacion ? "Carlos Karcher" : "Fernando Javier Cárcamo"
-  const transferBanco   = esBiodecodificacion ? "MercadoPago" : "Mercado Pago"
-  const transferAlias   = esBiodecodificacion ? "ckarcher.mp" : "coach.fercarcamo.mp"
+  const esMujerMedicina = tallerSlug === "formacion-mujer-medicina"
+  const transferTitular = esMujerMedicina ? "Carla Duarte" : esBiodecodificacion ? "Carlos Karcher" : "Fernando Javier Cárcamo"
+  const transferBanco   = esMujerMedicina ? "" : esBiodecodificacion ? "MercadoPago" : "Mercado Pago"
+  const transferAlias   = esMujerMedicina ? "carladu.arte" : esBiodecodificacion ? "ckarcher.mp" : "coach.fercarcamo.mp"
 
   const [tallerData, setTallerData] = useState<Taller | null>(null)
   const tallerNombreSeleccionado = TALLERES_LISTA.find(t => t.slug === tallerSlug)?.nombre || (esFormacion ? tallerData?.nombre : null) || tallerSlug
@@ -581,7 +582,7 @@ function InscribirseForm() {
           <div className="text-6xl">🎉</div>
           <h1 className="text-3xl font-bold">¡Inscripción recibida!</h1>
           <p className="text-muted-foreground text-lg">
-            Tu solicitud para <strong>{tallerNombreSeleccionado}</strong> fue registrada exitosamente.
+            <strong>{nombre.trim()} {apellido.trim()}</strong>, tu solicitud para <strong>{tallerNombreSeleccionado}</strong> fue registrada exitosamente.
           </p>
           {(precios?.precioFinal ?? 1) > 0 && (
           <div className="flex flex-col items-center gap-2">
@@ -622,7 +623,7 @@ function InscribirseForm() {
           <div className="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-xl p-4 text-base text-left space-y-1">
             <p className="font-semibold text-amber-800 dark:text-amber-200">Datos de transferencia:</p>
             <p className="text-amber-700 dark:text-amber-300">Titular: <strong>{transferTitular}</strong></p>
-            <p className="text-amber-700 dark:text-amber-300">Banco: <strong>{transferBanco}</strong></p>
+            {transferBanco && <p className="text-amber-700 dark:text-amber-300">Banco: <strong>{transferBanco}</strong></p>}
             <p className="text-amber-700 dark:text-amber-300">Alias: <strong>{transferAlias}</strong></p>
             {precios && precios.precioFinal > 0 && (
               <p className="text-amber-700 dark:text-amber-300">
@@ -1038,7 +1039,7 @@ function InscribirseForm() {
           {(esFormacion || modalidadPago !== "tarjeta") && <div className="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-xl p-4 text-sm space-y-1">
             <p className="font-semibold text-amber-800 dark:text-amber-200">Datos para transferencia:</p>
             <p className="text-amber-700 dark:text-amber-300">Titular: <strong>{transferTitular}</strong></p>
-            <p className="text-amber-700 dark:text-amber-300">Banco: <strong>{transferBanco}</strong></p>
+            {transferBanco && <p className="text-amber-700 dark:text-amber-300">Banco: <strong>{transferBanco}</strong></p>}
             <p className="text-amber-700 dark:text-amber-300">Alias: <strong>{transferAlias}</strong></p>
             {precios && precios.precioFinal > 0 && (() => {
               const montoSena = Math.ceil(precios.precioFinal * 0.35 / 1000) * 1000

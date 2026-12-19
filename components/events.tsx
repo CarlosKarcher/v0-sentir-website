@@ -1150,6 +1150,64 @@ export function Events() {
             </div>
           </div>
         )}
+
+        {/* Formaciones 2027 */}
+        <div className="mt-12 sm:mt-16" id="formaciones">
+          <div className="max-w-3xl mx-auto text-center mb-8 sm:mb-12">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-3 sm:mb-4 text-balance">Formaciones 2.027</h2>
+          </div>
+          <div className="grid sm:grid-cols-2 gap-4 sm:gap-6 max-w-5xl mx-auto">
+            <Card className="overflow-hidden relative">
+              <div className="bg-blue-900 text-white text-center font-bold py-2 text-sm sm:text-base tracking-wide">
+                CUPOS COMPLETOS
+              </div>
+              <CardHeader>
+                <div className="flex items-start justify-between gap-2 mb-2">
+                  <Badge variant="secondary">Cupos Completos</Badge>
+                  <Badge variant="outline">Formación</Badge>
+                </div>
+                <CardTitle className="text-lg sm:text-xl">Formación de Constelaciones Familiares</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <MapPin className="h-4 w-4 text-primary flex-shrink-0" />
+                  <span>Modalidad: On-Line - Vía Zoom</span>
+                </div>
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <ClipboardList className="h-4 w-4 text-primary flex-shrink-0" />
+                  <span>Dictada por: Fernando Cárcamo (Facilitador)</span>
+                </div>
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Calendar className="h-4 w-4 text-primary flex-shrink-0" />
+                  <span>Duración: un año</span>
+                </div>
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Clock className="h-4 w-4 text-primary flex-shrink-0" />
+                  <span>Cupo: 15 participantes</span>
+                </div>
+                <div className="flex flex-col sm:flex-row flex-wrap gap-2 pt-2">
+                  <Button variant="outline" size="sm" className="flex items-center gap-2" disabled>
+                    <FileText className="h-4 w-4" />
+                    Ver Flyer
+                  </Button>
+                  <Button variant="outline" size="sm" className="flex items-center gap-2" disabled>
+                    <Phone className="h-4 w-4" />
+                    Contacto
+                  </Button>
+                </div>
+                <div className="pt-3">
+                  <button
+                    disabled
+                    className="flex items-center justify-center gap-2 w-full bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400 font-semibold py-2 px-4 rounded-lg text-sm cursor-not-allowed"
+                  >
+                    <ClipboardList className="h-4 w-4" />
+                    Cupo completo — Inscripción cerrada
+                  </button>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
       </div>
     </section>
   )

@@ -1797,6 +1797,8 @@ const METODO_PAGO_LABEL: Record<string, string> = {
   sena_2_cuotas: "Seña 2 cuotas",
   sena_3_cuotas: "Seña 3 cuotas",
   transferencia: "Transferencia",
+  formacion_contado: "Contado",
+  formacion_cuotas: "En cuotas",
 }
 
 function TablaInscripciones({

@@ -7,6 +7,8 @@ const METODO_PAGO_LABEL: Record<string, string> = {
   sena:                "Seña",
   sena_2_cuotas:       "Seña + 2 cuotas",
   sena_3_cuotas:       "Seña + 3 cuotas",
+  formacion_contado:   "Pago de Contado",
+  formacion_cuotas:    "En cuotas",
 }
 
 export async function POST(req: NextRequest) {
@@ -37,7 +39,11 @@ export async function POST(req: NextRequest) {
     const montoSena = precioFinal ? Math.ceil(precioFinal * 0.35 / 1000) * 1000 : 0
     const montoAcordado = modalidadPago === "sena" ? montoSena : precioFinal
 
-    const metodoPagoLabel = cuotas
+    const metodoPagoLabel = body.metodoPagoTexto
+      ? String(body.metodoPagoTexto)
+      : METODO_PAGO_LABEL[modalidadPago] && String(modalidadPago).startsWith("formacion_")
+      ? METODO_PAGO_LABEL[modalidadPago]
+      : cuotas
       ? METODO_PAGO_LABEL[`sena_${cuotas}_cuotas`] ?? "Seña en cuotas"
       : METODO_PAGO_LABEL[modalidadPago === "total" ? "transferencia_total" : modalidadPago === "tarjeta" ? "tarjeta_credito" : "sena"] ?? modalidadPago
 

@@ -109,7 +109,7 @@ function InscribirseForm() {
 
   // Taller siempre fijo desde la URL
   const tallerSlug = tallerSlugParam
-  const tallerNombreSeleccionado = TALLERES_LISTA.find(t => t.slug === tallerSlug)?.nombre || tallerSlug
+  const esFormacion = tallerSlug.startsWith("formacion-")
   const camposFijos = TALLERES_CAMPOS_FIJOS.has(tallerSlug) && !esAdmin
 
   // Datos de transferencia según el evento
@@ -119,6 +119,14 @@ function InscribirseForm() {
   const transferAlias   = esBiodecodificacion ? "ckarcher.mp" : "coach.fercarcamo.mp"
 
   const [tallerData, setTallerData] = useState<Taller | null>(null)
+  const tallerNombreSeleccionado = TALLERES_LISTA.find(t => t.slug === tallerSlug)?.nombre || (esFormacion ? tallerData?.nombre : null) || tallerSlug
+  // Formaciones: el inscripto elige Contado (precio de la tabla) o En cuotas (cantidad x valor de cuota)
+  const [formaPagoFormacion, setFormaPagoFormacion] = useState<"contado" | "cuotas">("contado")
+  const cuotasCantidad: number | null = (tallerData as any)?.cuotas_cantidad ?? null
+  const cuotaValor: number | null = (tallerData as any)?.cuota_valor != null ? Number((tallerData as any).cuota_valor) : null
+  const tieneCuotas = !!cuotasCantidad && !!cuotaValor
+  const totalCuotas = tieneCuotas ? cuotasCantidad! * cuotaValor! : 0
+  const pagaEnCuotas = esFormacion && tieneCuotas && formaPagoFormacion === "cuotas"
   const cupoCompletoAlCargar = useCupoCompleto(tallerData?.id)
   const [cupoCompletoAlEnviar, setCupoCompletoAlEnviar] = useState(false)
   const cupoCompleto = cupoCompletoAlCargar === true || cupoCompletoAlEnviar
@@ -318,12 +326,12 @@ function InscribirseForm() {
       ciudad: ciudad.trim() || null,
       fecha_nacimiento: fechaNacimiento || null,
       localidad_taller: localidadParam ? decodeURIComponent(localidadParam) : null,
-      metodo_pago: modalidadPago === "total" ? "transferencia_total" : modalidadPago === "tarjeta" ? "tarjeta_credito" : cuotas ? `sena_${cuotas}_cuotas` : "sena",
+      metodo_pago: esFormacion ? (pagaEnCuotas ? "formacion_cuotas" : "formacion_contado") : modalidadPago === "total" ? "transferencia_total" : modalidadPago === "tarjeta" ? "tarjeta_credito" : cuotas ? `sena_${cuotas}_cuotas` : "sena",
       estado: (precios?.precioFinal ?? 1) === 0 ? "confirmado" : "pendiente",
       mensaje_inscripto: mensajeFinal,
       evento_descripcion: eventoParam ? decodeURIComponent(eventoParam) : null,
       nombre_miembro: nombreMiembro,
-      precio_inscripto: precios?.precioFinal ?? null,
+      precio_inscripto: pagaEnCuotas ? totalCuotas : precios?.precioFinal ?? null,
       enrolador_nombre: tallerSlug === "autoconocimiento" && recomendadoPor.trim() ? recomendadoPor.trim() : null,
       enrolador_telefono: tallerSlug === "autoconocimiento" && telefonoRecomendado.trim() ? telefonoRecomendado.trim() : null,
     })
@@ -352,10 +360,13 @@ function InscribirseForm() {
           tallerNombre: tallerNombreSeleccionado,
           tallerSlug,
           localidad: localidadParam ? decodeURIComponent(localidadParam) : null,
-          precioFinal: precios?.precioFinal ?? 0,
+          precioFinal: pagaEnCuotas ? totalCuotas : precios?.precioFinal ?? 0,
           moneda: tallerData?.moneda ?? "ARS",
-          modalidadPago,
-          cuotas,
+          modalidadPago: esFormacion ? (pagaEnCuotas ? "formacion_cuotas" : "formacion_contado") : modalidadPago,
+          cuotas: esFormacion ? null : cuotas,
+          metodoPagoTexto: esFormacion
+            ? (pagaEnCuotas ? `En cuotas: ${cuotasCantidad} cuotas de ${cuotaValor!.toLocaleString("es-AR")}` : "Pago de Contado")
+            : null,
           fechaInicioTaller: tallerData?.fecha_inicio ?? null,
           esPrecioGratis: (precios?.precioFinal ?? 1) === 0,
           cartel: tallerData ? CARTELES_INSCRIPCION[tallerData.id] ?? null : null,
@@ -617,8 +628,13 @@ function InscribirseForm() {
               <p className="text-amber-700 dark:text-amber-300">
                 Monto:{" "}
                 <strong>
-                  ${precios.precioFinal.toLocaleString("es-AR")} {tallerData?.moneda}
-                  {precios.descuentoMonto > 0 && (
+                  ${(pagaEnCuotas ? totalCuotas : precios.precioFinal).toLocaleString("es-AR")} {tallerData?.moneda}
+                  {pagaEnCuotas && (
+                    <span className="font-normal text-amber-600 dark:text-amber-400 ml-1">
+                      ({cuotasCantidad} cuotas de ${cuotaValor!.toLocaleString("es-AR")})
+                    </span>
+                  )}
+                  {!pagaEnCuotas && precios.descuentoMonto > 0 && (
                     <span className="font-normal text-amber-600 dark:text-amber-400 ml-1">
                       (precio regular: ${precios.precioReal.toLocaleString("es-AR")})
                     </span>
@@ -642,7 +658,7 @@ function InscribirseForm() {
       <div className="max-w-2xl mx-auto">
         <div className="mb-8 flex items-start justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold mb-2">Inscribirse a un taller</h1>
+            <h1 className="text-3xl font-bold mb-2">{esFormacion ? "Inscribirse a una formación" : "Inscribirse a un taller"}</h1>
             {eventoParam && (
               <p className="text-muted-foreground text-sm mt-1">{decodeURIComponent(eventoParam)}</p>
             )}
@@ -661,7 +677,7 @@ function InscribirseForm() {
           {/* Taller y Sede — fijos, no editables */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1">
-              <label className="text-sm font-medium">Taller</label>
+              <label className="text-sm font-medium">{esFormacion ? "Formación" : "Taller"}</label>
               <div className="w-full border border-border rounded-md px-3 py-2 bg-muted/50 font-medium">
                 {tallerNombreSeleccionado || "—"}
               </div>
@@ -687,8 +703,14 @@ function InscribirseForm() {
           )}
           {tallerData && precios && (
             <div className="bg-muted/50 rounded-xl p-4 border border-border">
-              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">Precio del taller</p>
-              {precios.descuentoMonto > 0 ? (
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">{esFormacion ? "Precio de la formación" : "Precio del taller"}</p>
+              {esFormacion && tieneCuotas ? (
+                <div className="space-y-1">
+                  <p className="text-xl font-bold">Contado: ${precios.precioFinal.toLocaleString("es-AR")} {tallerData.moneda}</p>
+                  <p className="text-xl font-bold">En cuotas: {cuotasCantidad} cuotas de ${cuotaValor!.toLocaleString("es-AR")} {tallerData.moneda}</p>
+                  <p className="text-sm text-muted-foreground">Total en cuotas: ${totalCuotas.toLocaleString("es-AR")} {tallerData.moneda}</p>
+                </div>
+              ) : precios.descuentoMonto > 0 ? (
                 <>
                   <div className="flex items-baseline gap-3 flex-wrap">
                     <span className="line-through text-muted-foreground text-xl">
@@ -863,8 +885,38 @@ function InscribirseForm() {
             />
           </div>
 
+          {/* Forma de pago — Formaciones */}
+          {esFormacion && (
+            <div className="space-y-3">
+              <p className="text-sm font-bold">Forma de pago *</p>
+              <div className="flex flex-wrap gap-3">
+                {(["contado", ...(tieneCuotas ? ["cuotas"] : [])] as ("contado" | "cuotas")[]).map(fp => (
+                  <button
+                    key={fp}
+                    type="button"
+                    onClick={() => setFormaPagoFormacion(fp)}
+                    className={`px-4 py-2 rounded-full border-2 font-semibold text-sm transition-colors ${
+                      formaPagoFormacion === fp
+                        ? "bg-blue-900 border-blue-900 text-white"
+                        : "bg-background border-border text-foreground hover:border-blue-900"
+                    }`}
+                  >
+                    {fp === "contado" ? "Contado" : "En cuotas"}
+                  </button>
+                ))}
+              </div>
+              {precios && (
+                <p className="text-base font-medium text-blue-800 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg px-3 py-2">
+                  {pagaEnCuotas
+                    ? <>Pagás en <strong>{cuotasCantidad} cuotas mensuales de ${cuotaValor!.toLocaleString("es-AR")}</strong> (total ${totalCuotas.toLocaleString("es-AR")} {tallerData?.moneda}).</>
+                    : <>Pagás de contado: <strong>${precios.precioFinal.toLocaleString("es-AR")} {tallerData?.moneda}</strong>.</>}
+                </p>
+              )}
+            </div>
+          )}
+
           {/* Modalidad de pago */}
-          {(() => {
+          {!esFormacion && (() => {
             const aceptaTransferencia = tallerData?.acepta_transferencia ?? true
             const aceptaTarjeta = tallerData?.acepta_tarjeta ?? true
             const aceptaSena = tallerData?.acepta_sena ?? true
@@ -983,14 +1035,14 @@ function InscribirseForm() {
           </div>
 
           {/* Datos de transferencia */}
-          {modalidadPago !== "tarjeta" && <div className="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-xl p-4 text-sm space-y-1">
+          {(esFormacion || modalidadPago !== "tarjeta") && <div className="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-xl p-4 text-sm space-y-1">
             <p className="font-semibold text-amber-800 dark:text-amber-200">Datos para transferencia:</p>
             <p className="text-amber-700 dark:text-amber-300">Titular: <strong>{transferTitular}</strong></p>
             <p className="text-amber-700 dark:text-amber-300">Banco: <strong>{transferBanco}</strong></p>
             <p className="text-amber-700 dark:text-amber-300">Alias: <strong>{transferAlias}</strong></p>
             {precios && precios.precioFinal > 0 && (() => {
               const montoSena = Math.ceil(precios.precioFinal * 0.35 / 1000) * 1000
-              const montoMostrar = modalidadPago === "sena" ? montoSena : precios.precioFinal
+              const montoMostrar = pagaEnCuotas ? cuotaValor! : esFormacion ? precios.precioFinal : modalidadPago === "sena" ? montoSena : precios.precioFinal
               return (
                 <>
                   <p className="text-amber-700 dark:text-amber-300">
@@ -998,7 +1050,10 @@ function InscribirseForm() {
                     <strong>
                       ${montoMostrar.toLocaleString("es-AR")} {tallerData?.moneda}
                     </strong>
-                    {modalidadPago === "sena" && (
+                    {pagaEnCuotas && (
+                      <span className="ml-2 font-normal text-xs">(1ra cuota de {cuotasCantidad} — total: ${totalCuotas.toLocaleString("es-AR")})</span>
+                    )}
+                    {!esFormacion && modalidadPago === "sena" && (
                       <span className="ml-2 font-normal text-xs">(seña 35% — total: ${precios.precioFinal.toLocaleString("es-AR")})</span>
                     )}
                   </p>

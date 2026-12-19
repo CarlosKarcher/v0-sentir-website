@@ -1313,9 +1313,7 @@ export function Events() {
                 </div>
                 <div className="pt-3">
                   <a
-                    href={`https://wa.me/5491167066630?text=${encodeURIComponent("Hola Carla, quiero inscribirme en la Formación Mujer Medicina 2027.")}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    href={`/inscribirse?taller=formacion-mujer-medicina&id=6f74fd8e-bc95-4635-96cc-fd033633dc8e&localidad=${encodeURIComponent("Río Gallegos")}&evento=${encodeURIComponent("Formación Mujer Medicina — Inicio Sábado 10 de Abril de 2027")}&back=formaciones`}
                     className="flex items-center justify-center gap-2 w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors text-sm"
                   >
                     <ClipboardList className="h-4 w-4" />

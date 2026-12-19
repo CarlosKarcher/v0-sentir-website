@@ -122,7 +122,9 @@ export function InscripcionesVisor({
 
   const activos = filtrados.filter(d => d.estado !== "cancelado" && !d.abandono)
   // Totales: sólo para formaciones (en talleres no se muestran)
-  const formacion = filtrados.filter(d => d.taller_slug?.startsWith("formacion-"))
+  // y sólo cuando en el selector está elegida la formación puntual (no en "Todos" ni "Próximos")
+  const esSeleccionUnica = tallerSel !== "todos" && tallerSel !== "proximos"
+  const formacion = esSeleccionUnica ? filtrados.filter(d => d.taller_slug?.startsWith("formacion-")) : []
   const totalARecaudar = formacion.filter(d => d.estado !== "cancelado" && !d.abandono).reduce((acc, d) => acc + Number(d.precio_inscripto ?? d.taller_precio ?? 0), 0)
   const totalRecaudado = formacion.reduce((acc, d) => acc + Number(d.monto_pagado ?? 0), 0)
   const totalPage = Math.round(formacion.reduce((acc, d) => acc + Number(d.monto_pagado ?? 0) * porcentajePage(d.taller_slug), 0))

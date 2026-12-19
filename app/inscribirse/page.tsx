@@ -117,6 +117,7 @@ function InscribirseForm() {
   const esMujerMedicina = tallerSlug === "formacion-mujer-medicina"
   const transferTitular = esMujerMedicina ? "Carla Andrea Duarte" : esBiodecodificacion ? "Carlos Karcher" : "Fernando Javier Cárcamo"
   const transferBanco   = esMujerMedicina ? "Banco de la Provincia de Buenos Aires" : esBiodecodificacion ? "MercadoPago" : "Mercado Pago"
+  const transferCuil    = esMujerMedicina ? "27-23593237-2" : ""
   const transferAlias   = esMujerMedicina ? "carladu.arte" : esBiodecodificacion ? "ckarcher.mp" : "coach.fercarcamo.mp"
 
   const [tallerData, setTallerData] = useState<Taller | null>(null)
@@ -626,6 +627,7 @@ function InscribirseForm() {
             <p className="text-amber-700 dark:text-amber-300">Titular: <strong>{transferTitular}</strong></p>
             {transferBanco && <p className="text-amber-700 dark:text-amber-300">Banco: <strong>{transferBanco}</strong></p>}
             <p className="text-amber-700 dark:text-amber-300">Alias: <strong>{transferAlias}</strong></p>
+            {transferCuil && <p className="text-amber-700 dark:text-amber-300">CUIL: <strong>{transferCuil}</strong></p>}
             {precios && precios.precioFinal > 0 && (
               <p className="text-amber-700 dark:text-amber-300">
                 Monto:{" "}
@@ -1038,6 +1040,7 @@ function InscribirseForm() {
             <p className="text-amber-700 dark:text-amber-300">Titular: <strong>{transferTitular}</strong></p>
             {transferBanco && <p className="text-amber-700 dark:text-amber-300">Banco: <strong>{transferBanco}</strong></p>}
             <p className="text-amber-700 dark:text-amber-300">Alias: <strong>{transferAlias}</strong></p>
+            {transferCuil && <p className="text-amber-700 dark:text-amber-300">CUIL: <strong>{transferCuil}</strong></p>}
             {precios && precios.precioFinal > 0 && (() => {
               const montoSena = Math.ceil(precios.precioFinal * 0.35 / 1000) * 1000
               const montoMostrar = pagaEnCuotas ? cuotaValor! : esFormacion ? precios.precioFinal : modalidadPago === "sena" ? montoSena : precios.precioFinal

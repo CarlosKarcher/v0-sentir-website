@@ -128,6 +128,8 @@ export function AdminPanel({ isOpen, onClose, adminCaracteristica, adminNumero }
   const [guardandoPrecio, setGuardandoPrecio] = useState(false)
   const [agregandoTaller, setAgregandoTaller] = useState(false)
   const [preciosSubTab, setPreciosSubTab] = useState<"talleres" | "formaciones">("talleres")
+  const [nuevasCuotas, setNuevasCuotas] = useState({ cantidad: "", valor: "" })
+  const [cuotasEdit, setCuotasEdit] = useState({ cantidad: "", valor: "" })
   const [nuevoTaller, setNuevoTaller] = useState({ slug: "", nombre: "", sede: "", precio: "", descuento_tipo: "" as "porcentaje" | "monto_fijo" | "", descuento_valor: "", descuento_hasta: "", fecha_inicio: "" })
   const [accionInscripcion, setAccionInscripcion] = useState<string | null>(null) // inscripcion id en proceso
   const [confirmDialog, setConfirmDialog] = useState<{ titulo: string; mensaje: string; tipo: "confirm" | "info"; textoConfirmar?: string; onConfirm?: () => void } | null>(null)
@@ -389,6 +391,16 @@ export function AdminPanel({ isOpen, onClose, adminCaracteristica, adminNumero }
       p_fecha_inicio: precioEdit.fecha_inicio || null,
     })
     if (error) { setConfirmDialog({ titulo: "Error al guardar", mensaje: error.message, tipo: "info" }); setGuardandoPrecio(false); return }
+    if (preciosSubTab === "formaciones") {
+      const { error: errCuotas } = await supabase.rpc("actualizar_cuotas_taller", {
+        p_admin_caracteristica: adminCaracteristica,
+        p_admin_numero: adminNumero,
+        p_taller_id: tallerId,
+        p_cuotas_cantidad: parseInt(cuotasEdit.cantidad) || null,
+        p_cuota_valor: parseFloat(cuotasEdit.valor) || null,
+      })
+      if (errCuotas) { setConfirmDialog({ titulo: "Error al guardar cuotas", mensaje: errCuotas.message, tipo: "info" }); setGuardandoPrecio(false); return }
+    }
     await cargarTalleres()
     setEditandoPrecio(null)
     setGuardandoPrecio(false)
@@ -410,6 +422,16 @@ export function AdminPanel({ isOpen, onClose, adminCaracteristica, adminNumero }
       p_fecha_inicio: nuevoTaller.fecha_inicio || null,
     })
     if (error || data?.error) { setConfirmDialog({ titulo: "Error al guardar", mensaje: error?.message || data?.error, tipo: "info" }); setGuardandoPrecio(false); return }
+    if (preciosSubTab === "formaciones" && data?.id && (nuevasCuotas.cantidad || nuevasCuotas.valor)) {
+      await supabase.rpc("actualizar_cuotas_taller", {
+        p_admin_caracteristica: adminCaracteristica,
+        p_admin_numero: adminNumero,
+        p_taller_id: data.id,
+        p_cuotas_cantidad: parseInt(nuevasCuotas.cantidad) || null,
+        p_cuota_valor: parseFloat(nuevasCuotas.valor) || null,
+      })
+    }
+    setNuevasCuotas({ cantidad: "", valor: "" })
     await cargarTalleres()
     setAgregandoTaller(false)
     setNuevoTaller({ slug: "", nombre: "", sede: "", precio: "", descuento_tipo: "", descuento_valor: "", descuento_hasta: "", fecha_inicio: "" })
@@ -1014,9 +1036,10 @@ export function AdminPanel({ isOpen, onClose, adminCaracteristica, adminNumero }
                             <th className="text-left px-3 py-2 font-semibold">{preciosSubTab === "formaciones" ? "Formación" : "Taller"}</th>
                             <th className="text-left px-3 py-2 font-semibold whitespace-nowrap">Fecha Inicio</th>
                             <th className="text-left px-3 py-2 font-semibold">Sede</th>
-                            <th className="text-right px-3 py-2 font-semibold whitespace-nowrap">Precio Real</th>
+                            <th className="text-right px-3 py-2 font-semibold whitespace-nowrap">{preciosSubTab === "formaciones" ? "Precio Contado" : "Precio Real"}</th>
                             <th className="text-right px-3 py-2 font-semibold whitespace-nowrap">Descuento</th>
                             <th className="text-right px-3 py-2 font-semibold whitespace-nowrap">Precio Final</th>
+                            {preciosSubTab === "formaciones" && <th className="text-right px-3 py-2 font-semibold whitespace-nowrap">Precio en Cuotas</th>}
                             <th className="text-center px-3 py-2 font-semibold whitespace-nowrap">Transfer.</th>
                             <th className="text-center px-3 py-2 font-semibold whitespace-nowrap">Tarjeta</th>
                             <th className="text-center px-3 py-2 font-semibold whitespace-nowrap">Seña</th>
@@ -1104,6 +1127,15 @@ export function AdminPanel({ isOpen, onClose, adminCaracteristica, adminNumero }
                                 </div>
                               </td>
                               <td className="px-3 py-2 text-right text-muted-foreground text-xs">—</td>
+                              {preciosSubTab === "formaciones" && (
+                                <td className="px-3 py-2">
+                                  <div className="flex items-center gap-1 justify-end">
+                                    <input type="number" value={nuevasCuotas.cantidad} onChange={e => setNuevasCuotas(p => ({ ...p, cantidad: e.target.value }))} placeholder="Cuotas" className="w-16 border border-border rounded px-2 py-1 text-right bg-background text-sm" />
+                                    <span className="text-xs text-muted-foreground">x $</span>
+                                    <input type="number" value={nuevasCuotas.valor} onChange={e => setNuevasCuotas(p => ({ ...p, valor: e.target.value }))} placeholder="Valor cuota" className="w-28 border border-border rounded px-2 py-1 text-right bg-background text-sm" />
+                                  </div>
+                                </td>
+                              )}
                               <td className="px-3 py-2 text-center">
                                 <div className="flex gap-1 justify-center">
                                   <Button size="sm" variant="default" disabled={guardandoPrecio} onClick={guardarNuevoTaller} className="h-7 px-2 text-xs">
@@ -1185,6 +1217,15 @@ export function AdminPanel({ isOpen, onClose, adminCaracteristica, adminNumero }
                                       </div>
                                     </td>
                                     <td className="px-3 py-2 text-right text-muted-foreground text-xs">— calcular al guardar —</td>
+                                    {preciosSubTab === "formaciones" && (
+                                      <td className="px-3 py-2">
+                                        <div className="flex items-center gap-1 justify-end">
+                                          <input type="number" value={cuotasEdit.cantidad} onChange={e => setCuotasEdit(p => ({ ...p, cantidad: e.target.value }))} placeholder="Cuotas" className="w-16 border border-border rounded px-2 py-1 text-right bg-background text-sm" />
+                                          <span className="text-xs text-muted-foreground">x $</span>
+                                          <input type="number" value={cuotasEdit.valor} onChange={e => setCuotasEdit(p => ({ ...p, valor: e.target.value }))} placeholder="Valor cuota" className="w-28 border border-border rounded px-2 py-1 text-right bg-background text-sm" />
+                                        </div>
+                                      </td>
+                                    )}
                                     <td className="px-3 py-2 text-center">
                                       <input type="checkbox" checked={precioEdit.acepta_transferencia} onChange={e => setPrecioEdit(p => ({ ...p, acepta_transferencia: e.target.checked }))} className="w-4 h-4 accent-green-600 cursor-pointer" title="Transferencia" />
                                     </td>
@@ -1230,6 +1271,16 @@ export function AdminPanel({ isOpen, onClose, adminCaracteristica, adminNumero }
                                     <td className={`px-3 py-2 text-right font-semibold ${precios.descuentoMonto > 0 ? "text-green-600 dark:text-green-400" : ""}`}>
                                       ${precios.precioFinal.toLocaleString("es-AR")} {t.moneda}
                                     </td>
+                                    {preciosSubTab === "formaciones" && (
+                                      <td className="px-3 py-2 text-right whitespace-nowrap">
+                                        {(t as any).cuotas_cantidad && (t as any).cuota_valor ? (
+                                          <>
+                                            <div className="font-semibold">{(t as any).cuotas_cantidad} x ${Number((t as any).cuota_valor).toLocaleString("es-AR")}</div>
+                                            <div className="text-xs text-muted-foreground">Total ${((t as any).cuotas_cantidad * Number((t as any).cuota_valor)).toLocaleString("es-AR")}</div>
+                                          </>
+                                        ) : <span className="text-muted-foreground">—</span>}
+                                      </td>
+                                    )}
                                     <td className="px-3 py-2 text-center text-lg">{t.acepta_transferencia ? "✅" : "❌"}</td>
                                     <td className="px-3 py-2 text-center text-lg">{t.acepta_tarjeta ? "✅" : "❌"}</td>
                                     <td className="px-3 py-2 text-center text-lg">{t.acepta_sena ? "✅" : "❌"}</td>
@@ -1240,6 +1291,7 @@ export function AdminPanel({ isOpen, onClose, adminCaracteristica, adminNumero }
                                         variant="outline"
                                         onClick={() => {
                                           setEditandoPrecio(t.id)
+                                          setCuotasEdit({ cantidad: (t as any).cuotas_cantidad?.toString() ?? "", valor: (t as any).cuota_valor?.toString() ?? "" })
                                           setPrecioEdit({
                                             precio: t.precio.toString(),
                                             sede: t.sede || "",

@@ -630,12 +630,9 @@ function InscribirseForm() {
               <p className="text-amber-700 dark:text-amber-300">
                 Monto:{" "}
                 <strong>
-                  ${(pagaEnCuotas ? cuotaValor! : precios.precioFinal).toLocaleString("es-AR")} {tallerData?.moneda}
-                  {pagaEnCuotas && (
-                    <span className="font-normal text-amber-600 dark:text-amber-400 ml-1">
-                      (por cuota — {cuotasCantidad} cuotas, total ${totalCuotas.toLocaleString("es-AR")})
-                    </span>
-                  )}
+                  {pagaEnCuotas
+                    ? <>{cuotasCantidad} cuotas de ${cuotaValor!.toLocaleString("es-AR")}</>
+                    : <>${precios.precioFinal.toLocaleString("es-AR")} {tallerData?.moneda}</>}
                   {!pagaEnCuotas && precios.descuentoMonto > 0 && (
                     <span className="font-normal text-amber-600 dark:text-amber-400 ml-1">
                       (precio regular: ${precios.precioReal.toLocaleString("es-AR")})
@@ -710,7 +707,6 @@ function InscribirseForm() {
                 <div className="space-y-1">
                   <p className="text-xl font-bold">Contado: ${precios.precioFinal.toLocaleString("es-AR")} {tallerData.moneda}</p>
                   <p className="text-xl font-bold">En cuotas: {cuotasCantidad} cuotas de ${cuotaValor!.toLocaleString("es-AR")} {tallerData.moneda}</p>
-                  <p className="text-sm text-muted-foreground">Total en cuotas: ${totalCuotas.toLocaleString("es-AR")} {tallerData.moneda}</p>
                 </div>
               ) : precios.descuentoMonto > 0 ? (
                 <>
@@ -910,7 +906,7 @@ function InscribirseForm() {
               {precios && (
                 <p className="text-base font-medium text-blue-800 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg px-3 py-2">
                   {pagaEnCuotas
-                    ? <>Pagás en <strong>{cuotasCantidad} cuotas mensuales de ${cuotaValor!.toLocaleString("es-AR")}</strong> (total ${totalCuotas.toLocaleString("es-AR")} {tallerData?.moneda}).</>
+                    ? <>Pagás en <strong>{cuotasCantidad} cuotas mensuales de ${cuotaValor!.toLocaleString("es-AR")}</strong>.</>
                     : <>Pagás de contado: <strong>${precios.precioFinal.toLocaleString("es-AR")} {tallerData?.moneda}</strong>.</>}
                 </p>
               )}
@@ -1053,7 +1049,7 @@ function InscribirseForm() {
                       ${montoMostrar.toLocaleString("es-AR")} {tallerData?.moneda}
                     </strong>
                     {pagaEnCuotas && (
-                      <span className="ml-2 font-normal text-xs">(1ra cuota de {cuotasCantidad} — total: ${totalCuotas.toLocaleString("es-AR")})</span>
+                      <span className="ml-2 font-normal text-xs">(1ra de {cuotasCantidad} cuotas)</span>
                     )}
                     {!esFormacion && modalidadPago === "sena" && (
                       <span className="ml-2 font-normal text-xs">(seña 35% — total: ${precios.precioFinal.toLocaleString("es-AR")})</span>

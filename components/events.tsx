@@ -21,13 +21,13 @@ const getWhatsAppLink = (phoneNumber: string) => {
 }
 
 // Botón "Ver Flyer" simple con pop-up (usado en Formaciones)
-function FlyerButton({ src, alt }: { src: string; alt: string }) {
+function FlyerButton({ src, alt, label = "Ver Flyer" }: { src: string; alt: string; label?: string }) {
   const [open, setOpen] = useState(false)
   return (
     <>
       <Button variant="outline" size="sm" className="flex items-center gap-2" onClick={() => setOpen(true)}>
         <FileText className="h-4 w-4" />
-        Ver Flyer
+        {label}
       </Button>
       {open && <ImagePopup src={encodeURI(src)} alt={alt} isOpen={open} onClose={() => setOpen(false)} />}
     </>
@@ -1223,6 +1223,57 @@ export function Events() {
                     <ClipboardList className="h-4 w-4" />
                     Cupo completo — Inscripción cerrada
                   </button>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="overflow-hidden relative">
+              <CardHeader>
+                <div className="flex items-start justify-between gap-2 mb-2">
+                  <Badge className="bg-blue-900 text-white hover:bg-blue-800 border-blue-900">Cupos disponibles</Badge>
+                  <Badge variant="outline">Formación</Badge>
+                </div>
+                <CardTitle className="text-lg sm:text-xl">Formación Mujer Medicina</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Calendar className="h-4 w-4 text-primary flex-shrink-0" />
+                  <span>Inicio: Sábado 10 de Abril de 2.027</span>
+                </div>
+                <div className="flex items-start gap-2 text-sm text-muted-foreground">
+                  <MapPin className="h-4 w-4 text-primary flex-shrink-0 mt-0.5" />
+                  <span>Modalidad: Mixta (Presencial: 3 encuentros en el año y Virtual: encuentros semanales)</span>
+                </div>
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <ClipboardList className="h-4 w-4 text-primary flex-shrink-0" />
+                  <span>Dictada por: Carla Duarte</span>
+                </div>
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Clock className="h-4 w-4 text-primary flex-shrink-0" />
+                  <span>Duración: 9 meses</span>
+                </div>
+                <div className="flex flex-col sm:flex-row flex-wrap gap-2 pt-2">
+                  <FlyerButton src="/Formacion de Mujer medicina 2027.jpeg" alt="Formación Mujer Medicina" label="Ver Detalle" />
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="flex items-center gap-2"
+                    onClick={() => window.open(getWhatsAppLink("5491167066630"), "_blank")}
+                  >
+                    <Phone className="h-4 w-4" />
+                    Contacto
+                  </Button>
+                </div>
+                <div className="pt-3">
+                  <a
+                    href={`https://wa.me/5491167066630?text=${encodeURIComponent("Hola Carla, quiero inscribirme en la Formación Mujer Medicina 2027.")}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-center gap-2 w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors text-sm"
+                  >
+                    <ClipboardList className="h-4 w-4" />
+                    Inscribirme
+                  </a>
                 </div>
               </CardContent>
             </Card>

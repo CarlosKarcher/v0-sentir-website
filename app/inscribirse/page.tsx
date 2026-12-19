@@ -36,6 +36,23 @@ const REQUISITOS_ESTRICTOS: Record<string, { campoDB: string; tallerNombre: stri
 // Talleres con campos bloqueados (ninguno actualmente — se completaban cuando había login obligatorio)
 const TALLERES_CAMPOS_FIJOS = new Set<string>([])
 
+function BotonCopiar({ texto }: { texto: string }) {
+  const [copiado, setCopiado] = useState(false)
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        navigator.clipboard.writeText(texto)
+        setCopiado(true)
+        setTimeout(() => setCopiado(false), 2000)
+      }}
+      className="text-xs font-semibold px-3 py-1 rounded-full border border-amber-400 bg-white dark:bg-amber-950 text-amber-800 dark:text-amber-200 hover:bg-amber-100 transition-colors"
+    >
+      {copiado ? "¡Copiado!" : "Copiar alias"}
+    </button>
+  )
+}
+
 function ModalTerminos({ onAceptar }: { onAceptar: () => void }) {
   const [aceptado, setAceptado] = useState(false)
   return (
@@ -626,7 +643,7 @@ function InscribirseForm() {
             <p className="font-semibold text-amber-800 dark:text-amber-200">Datos de transferencia:</p>
             <p className="text-amber-700 dark:text-amber-300">Titular: <strong>{transferTitular}</strong></p>
             {transferBanco && <p className="text-amber-700 dark:text-amber-300">Banco: <strong>{transferBanco}</strong></p>}
-            <p className="text-amber-700 dark:text-amber-300">Alias: <strong>{transferAlias}</strong></p>
+            <p className="text-amber-700 dark:text-amber-300 flex items-center gap-2 flex-wrap">Alias: <strong>{transferAlias}</strong> <BotonCopiar texto={transferAlias} /></p>
             {transferCuil && <p className="text-amber-700 dark:text-amber-300">CUIL: <strong>{transferCuil}</strong></p>}
             {precios && precios.precioFinal > 0 && (
               <p className="text-amber-700 dark:text-amber-300">
@@ -1039,7 +1056,7 @@ function InscribirseForm() {
             <p className="font-semibold text-amber-800 dark:text-amber-200">Datos para transferencia:</p>
             <p className="text-amber-700 dark:text-amber-300">Titular: <strong>{transferTitular}</strong></p>
             {transferBanco && <p className="text-amber-700 dark:text-amber-300">Banco: <strong>{transferBanco}</strong></p>}
-            <p className="text-amber-700 dark:text-amber-300">Alias: <strong>{transferAlias}</strong></p>
+            <p className="text-amber-700 dark:text-amber-300 flex items-center gap-2 flex-wrap">Alias: <strong>{transferAlias}</strong> <BotonCopiar texto={transferAlias} /></p>
             {transferCuil && <p className="text-amber-700 dark:text-amber-300">CUIL: <strong>{transferCuil}</strong></p>}
             {precios && precios.precioFinal > 0 && (() => {
               const montoSena = Math.ceil(precios.precioFinal * 0.35 / 1000) * 1000

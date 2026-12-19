@@ -1205,7 +1205,12 @@ export function Events() {
                 </div>
                 <div className="flex flex-col sm:flex-row flex-wrap gap-2 pt-2">
                   <FlyerButton src="/Formacion de Constelacion Familiares 2027.jpeg" alt="Flyer - Formación de Constelaciones Familiares" />
-                  <Button variant="outline" size="sm" className="flex items-center gap-2" disabled>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="flex items-center gap-2"
+                    onClick={() => window.open(getWhatsAppLink("5492966595803"), "_blank")}
+                  >
                     <Phone className="h-4 w-4" />
                     Contacto
                   </Button>

@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/navigation-menu"
 import { cn } from "@/lib/utils"
 import { AdminPanel } from "@/components/admin-panel"
-import { FormacionVisor } from "@/components/formacion-visor"
+import { InscripcionesVisor } from "@/components/inscripciones-visor"
 
 // Contador público de inscriptos — Sanando mi Niño Interior, Río Gallegos 16/01/2027
 // Se quita a mano cuando Carlos lo pida (no desaparece solo)
@@ -75,7 +75,7 @@ export function Header({ onAnotate }: HeaderProps) {
   const [adminPanelOpen, setAdminPanelOpen] = useState(false)
   const [visorOpen, setVisorOpen] = useState(false)
   const [loginOpen, setLoginOpen] = useState(false)
-  const { estado, nombre, nroMiembro, esAdmin, visorFormacion, adminCelular, puedeEsencia, logout } = useUser()
+  const { estado, nombre, nroMiembro, esAdmin, visorInscripciones, adminCelular, puedeEsencia, logout } = useUser()
 
   const logueado = estado === "registrado" || estado === "sin_registro"
 
@@ -324,12 +324,12 @@ export function Header({ onAnotate }: HeaderProps) {
               Admin
             </button>
           )}
-          {!esAdmin && visorFormacion && (
+          {!esAdmin && visorInscripciones && (
             <button
               onClick={() => setVisorOpen(true)}
               className="inline-flex items-center gap-1 text-xs font-semibold bg-blue-900 hover:bg-blue-800 text-white px-3 py-1.5 rounded-lg transition-colors"
             >
-              Inscriptos Formación
+              Inscripciones
             </button>
           )}
           {/* Desktop: botón Ingresar / Salir */}
@@ -390,9 +390,9 @@ export function Header({ onAnotate }: HeaderProps) {
                     Admin
                   </button>
                 )}
-                {!esAdmin && visorFormacion && (
+                {!esAdmin && visorInscripciones && (
                   <button onClick={() => { setIsOpen(false); setVisorOpen(true) }} className="mt-2 w-full text-left text-lg font-bold text-white bg-blue-900 hover:bg-blue-800 px-4 py-3 rounded-lg transition-colors">
-                    Inscriptos Formación
+                    Inscripciones
                   </button>
                 )}
 
@@ -457,8 +457,8 @@ export function Header({ onAnotate }: HeaderProps) {
       />
     )}
 
-    {!esAdmin && visorFormacion && (
-      <FormacionVisor
+    {!esAdmin && visorInscripciones && (
+      <InscripcionesVisor
         isOpen={visorOpen}
         onClose={() => setVisorOpen(false)}
         caracteristica={adminCelular.caracteristica}

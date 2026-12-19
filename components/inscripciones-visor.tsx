@@ -1,33 +1,42 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { X, RefreshCw } from "lucide-react"
 import { supabase } from "@/lib/supabase-client"
 
-// Vista de SOLO LECTURA de los inscriptos de una formación (ej: Carla Duarte → Mujer Medicina).
-// No tiene ninguna acción de edición: la base sólo devuelve datos vía listar_inscripciones_formacion.
+// Vista de SOLO LECTURA de inscriptos para responsables de sede (y formación asignada).
+// No tiene acciones de edición: la base sólo devuelve datos vía listar_inscripciones_visor.
 
-interface InscFormacion {
+interface InscVisor {
   id: string
   nombre: string
   apellido: string
   email: string
   telefono: string
   dni: string | null
-  ciudad: string | null
   metodo_pago: string | null
   estado: string
   monto_pagado: number | null
   precio_inscripto: number | null
   creado_en: string
   abandono: boolean
+  taller_id: string
   taller_nombre: string
-  taller_moneda: string | null
+  taller_slug: string
+  taller_sede: string | null
+  taller_fecha_inicio: string | null
+  taller_precio: number | null
   cuotas_cantidad: number | null
   cuota_valor: number | null
 }
 
 const FORMA_PAGO: Record<string, string> = {
+  transferencia_total: "Pago total",
+  transferencia: "Transferencia",
+  tarjeta_credito: "Tarjeta de Crédito",
+  sena: "Seña",
+  sena_2_cuotas: "Seña 2 cuotas",
+  sena_3_cuotas: "Seña 3 cuotas",
   formacion_contado: "Contado",
   formacion_cuotas: "En cuotas",
 }
@@ -36,11 +45,17 @@ const ESTADO_COLOR: Record<string, string> = {
   pendiente: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-200",
   confirmado: "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-200",
   cancelado: "bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-200",
+  realizado: "bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-200",
 }
 
 const pesos = (n: number) => `$${n.toLocaleString("es-AR")}`
+const fechaCorta = (f: string | null) => {
+  if (!f) return ""
+  const [y, m, d] = f.slice(0, 10).split("-")
+  return `${d}/${m}/${y}`
+}
 
-export function FormacionVisor({
+export function InscripcionesVisor({
   isOpen,
   onClose,
   caracteristica,
@@ -51,14 +66,15 @@ export function FormacionVisor({
   caracteristica: string
   numero: string
 }) {
-  const [datos, setDatos] = useState<InscFormacion[]>([])
+  const [datos, setDatos] = useState<InscVisor[]>([])
   const [cargando, setCargando] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [tallerSel, setTallerSel] = useState<string>("proximos")
 
   const cargar = async () => {
     setCargando(true)
     setError(null)
-    const { data, error: err } = await supabase.rpc("listar_inscripciones_formacion", {
+    const { data, error: err } = await supabase.rpc("listar_inscripciones_visor", {
       p_caracteristica: caracteristica,
       p_numero: numero,
     })
@@ -66,7 +82,7 @@ export function FormacionVisor({
       setError(err?.message || data?.error || "No se pudieron cargar los inscriptos")
       setDatos([])
     } else {
-      setDatos((data ?? []) as InscFormacion[])
+      setDatos((data ?? []) as InscVisor[])
     }
     setCargando(false)
   }
@@ -76,19 +92,42 @@ export function FormacionVisor({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen])
 
+  const hoy = new Date().toISOString().slice(0, 10)
+
+  // Lista de talleres disponibles (para el selector)
+  const talleres = useMemo(() => {
+    const m = new Map<string, { id: string; label: string; fecha: string }>()
+    datos.forEach(d => {
+      if (!m.has(d.taller_id)) {
+        const fecha = (d.taller_fecha_inicio ?? "").slice(0, 10)
+        m.set(d.taller_id, {
+          id: d.taller_id,
+          label: `${d.taller_nombre}${d.taller_sede ? ` — ${d.taller_sede}` : ""}${fecha ? ` — ${fechaCorta(fecha)}` : ""}`,
+          fecha,
+        })
+      }
+    })
+    return Array.from(m.values()).sort((a, b) => a.fecha.localeCompare(b.fecha))
+  }, [datos])
+
+  const filtrados = datos.filter(d => {
+    if (tallerSel === "todos") return true
+    if (tallerSel === "proximos") return !d.taller_fecha_inicio || d.taller_fecha_inicio.slice(0, 10) >= hoy
+    return d.taller_id === tallerSel
+  })
+
   if (!isOpen) return null
 
-  const activos = datos.filter(d => d.estado !== "cancelado" && !d.abandono)
-  const totalARecaudar = activos.reduce((acc, d) => acc + Number(d.precio_inscripto ?? 0), 0)
-  const totalRecaudado = datos.reduce((acc, d) => acc + Number(d.monto_pagado ?? 0), 0)
-  const titulo = datos[0]?.taller_nombre || "Formación"
+  const activos = filtrados.filter(d => d.estado !== "cancelado" && !d.abandono)
+  const totalARecaudar = activos.reduce((acc, d) => acc + Number(d.precio_inscripto ?? d.taller_precio ?? 0), 0)
+  const totalRecaudado = filtrados.reduce((acc, d) => acc + Number(d.monto_pagado ?? 0), 0)
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-2 sm:p-4">
       <div className="bg-background rounded-xl shadow-2xl w-full max-w-6xl max-h-[92vh] flex flex-col">
         <div className="flex items-center justify-between px-5 py-4 border-b">
           <div>
-            <h2 className="text-xl font-bold">Inscriptos — {titulo}</h2>
+            <h2 className="text-xl font-bold">Inscripciones</h2>
             <p className="text-xs text-muted-foreground">Vista de solo lectura</p>
           </div>
           <div className="flex items-center gap-2">
@@ -101,14 +140,23 @@ export function FormacionVisor({
           </div>
         </div>
 
-        <div className="px-5 py-3 flex flex-wrap gap-3 border-b">
-          <span className="text-sm font-semibold bg-muted rounded-full px-3 py-1">{datos.length} inscripciones</span>
+        <div className="px-5 py-3 flex flex-wrap items-center gap-3 border-b">
+          <select
+            value={tallerSel}
+            onChange={e => setTallerSel(e.target.value)}
+            className="border border-border rounded-md px-3 py-1.5 text-sm bg-background max-w-full"
+          >
+            <option value="proximos">Talleres próximos</option>
+            <option value="todos">Todos los talleres</option>
+            {talleres.map(t => <option key={t.id} value={t.id}>{t.label}</option>)}
+          </select>
+          <span className="text-sm font-semibold bg-muted rounded-full px-3 py-1">{filtrados.length} inscripciones</span>
           <span className="text-sm font-semibold text-green-700 dark:text-green-300 bg-green-100 dark:bg-green-900/40 rounded-full px-3 py-1">{activos.length} activos</span>
           <span className="text-sm bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg px-3 py-1">
-            Total a Rec: <strong>{pesos(totalARecaudar)} ARS</strong>
+            Total a Rec: <strong>{pesos(totalARecaudar)}</strong>
           </span>
           <span className="text-sm bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-800 rounded-lg px-3 py-1">
-            Total recaudado: <strong>{pesos(totalRecaudado)} ARS</strong>
+            Total recaudado: <strong>{pesos(totalRecaudado)}</strong>
           </span>
         </div>
 
@@ -117,12 +165,13 @@ export function FormacionVisor({
             <p className="text-center text-red-600 py-10">{error}</p>
           ) : cargando && datos.length === 0 ? (
             <p className="text-center text-muted-foreground py-10">Cargando...</p>
-          ) : datos.length === 0 ? (
-            <p className="text-center text-muted-foreground py-10">Todavía no hay inscriptos.</p>
+          ) : filtrados.length === 0 ? (
+            <p className="text-center text-muted-foreground py-10">No hay inscriptos para mostrar.</p>
           ) : (
-            <table className="w-full text-sm border-collapse min-w-[900px]">
+            <table className="w-full text-sm border-collapse min-w-[1000px]">
               <thead className="sticky top-0 bg-background">
                 <tr className="border-b-2 border-border">
+                  <th className="text-left px-3 py-2 font-semibold">Taller</th>
                   <th className="text-left px-3 py-2 font-semibold">Nombre</th>
                   <th className="text-left px-3 py-2 font-semibold">Apellido</th>
                   <th className="text-left px-3 py-2 font-semibold">Teléfono</th>
@@ -133,17 +182,21 @@ export function FormacionVisor({
                   <th className="text-right px-3 py-2 font-semibold">Pagado</th>
                   <th className="text-right px-3 py-2 font-semibold">Saldo</th>
                   <th className="text-center px-3 py-2 font-semibold">Estado</th>
-                  <th className="text-left px-3 py-2 font-semibold">Fecha</th>
+                  <th className="text-left px-3 py-2 font-semibold">Inscripción</th>
                 </tr>
               </thead>
               <tbody>
-                {datos.map((d, i) => {
-                  const precio = Number(d.precio_inscripto ?? 0)
+                {filtrados.map((d, i) => {
+                  const precio = Number(d.precio_inscripto ?? d.taller_precio ?? 0)
                   const pagado = Number(d.monto_pagado ?? 0)
                   const saldo = Math.max(0, precio - pagado)
                   const enCuotas = d.metodo_pago === "formacion_cuotas" && d.cuotas_cantidad && d.cuota_valor
                   return (
                     <tr key={d.id} className={`border-b border-border/50 ${i % 2 ? "bg-muted/10" : ""} ${d.abandono ? "opacity-50" : ""}`}>
+                      <td className="px-3 py-2 whitespace-nowrap text-xs">
+                        <div className="font-medium">{d.taller_nombre}</div>
+                        <div className="text-muted-foreground">{d.taller_sede}{d.taller_fecha_inicio ? ` — ${fechaCorta(d.taller_fecha_inicio)}` : ""}</div>
+                      </td>
                       <td className="px-3 py-2 whitespace-nowrap font-medium">{d.nombre}</td>
                       <td className="px-3 py-2 whitespace-nowrap font-medium">{d.apellido}</td>
                       <td className="px-3 py-2 whitespace-nowrap">{d.telefono}</td>

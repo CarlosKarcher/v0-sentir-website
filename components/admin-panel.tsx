@@ -69,6 +69,8 @@ const OPCIONES_FORMACIONES = {
   "formacion-mujer-medicina": "Formación Mujer Medicina",
 }
 const esFormacion = (slug?: string | null) => !!slug && slug.startsWith("formacion-")
+// Porcentaje de la página (Page) sobre lo recaudado: 9% general, 7% en Mujer Medicina
+const porcentajePage = (slug?: string | null) => slug === "formacion-mujer-medicina" ? 0.07 : 0.09
 
 type InscripcionesTab = "inscriptos" | "precios" | "por_taller" | "formaciones" | "morosos" | "historicos"
 
@@ -981,6 +983,14 @@ export function AdminPanel({ isOpen, onClose, adminCaracteristica, adminNumero }
                   const inscFiltradas = filtroEstado === "todos" ? inscForm : inscForm.filter(i => i.estado === filtroEstado)
                   const totalPagado = inscFiltradas.reduce((acc, i) => acc + (i.monto_pagado ?? 0), 0)
                   const totalARecaudar = inscFiltradas.filter(i => i.estado !== "cancelado").reduce((acc, i) => acc + (i.precio_inscripto ?? i.taller_precio ?? 0), 0)
+                  const pageFormaciones = Math.round(inscForm
+                    .filter(i => {
+                      const fecha = (i.taller_fecha_inicio ?? "").substring(0, 10)
+                      const sede = i.localidad_taller ?? ""
+                      return !pageFeesPagados.has(`${i.taller_slug}:${sede}:${fecha}`) &&
+                             !pageFeesPagados.has(`${i.taller_slug}:${sede}:0001-01-01`)
+                    })
+                    .reduce((acc, i) => acc + (i.monto_pagado ?? 0) * porcentajePage(i.taller_slug), 0))
                   return (
                     <div className="space-y-3">
                       <div className="flex items-center gap-6 flex-wrap">
@@ -1006,6 +1016,7 @@ export function AdminPanel({ isOpen, onClose, adminCaracteristica, adminNumero }
                         <div className="flex items-center gap-2 bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-800 rounded-lg px-4 py-1.5">
                           <span className="text-base text-green-700 dark:text-green-300 font-medium">Total recaudado:</span>
                           <span className="text-base font-bold text-green-800 dark:text-green-200">${totalPagado.toLocaleString("es-AR")} ARS</span>
+                          <span className="text-base text-orange-500 dark:text-orange-400">— Page (Mujer Medicina 7%): ${pageFormaciones.toLocaleString("es-AR")} ARS</span>
                         </div>
                       </div>
                       {inscForm.length === 0 ? (
@@ -1465,7 +1476,7 @@ export function AdminPanel({ isOpen, onClose, adminCaracteristica, adminNumero }
                                 <>
                                   ${totalRec.toLocaleString("es-AR")} recaudado —{" "}
                                   <span className={`text-orange-500 dark:text-orange-400 ${esPagado ? "line-through opacity-60" : ""}`}>
-                                    Page: ${Math.round(totalRec * 0.09).toLocaleString("es-AR")} ARS
+                                    Page: ${Math.round(totalRec * porcentajePage(filtroTallerSlug)).toLocaleString("es-AR")} ARS
                                   </span>
                                   {filtroTallerSlug && (() => {
                                     const hoy = new Date().toISOString().substring(0, 10)
@@ -1583,7 +1594,7 @@ export function AdminPanel({ isOpen, onClose, adminCaracteristica, adminNumero }
                     const key = `${i.taller_nombre ?? "—"} — ${i.localidad_taller ?? "—"} — ${i.taller_fecha_inicio?.substring(0, 10) ?? ""}`
                     if (!acc[key]) acc[key] = { recaudado: 0, page: 0 }
                     acc[key].recaudado += i.monto_pagado ?? 0
-                    acc[key].page = Math.round(acc[key].recaudado * 0.09)
+                    acc[key].page = Math.round(acc[key].recaudado * porcentajePage(i.taller_slug))
                     return acc
                   }, {} as Record<string, { recaudado: number; page: number }>)
                   return (
@@ -1593,7 +1604,7 @@ export function AdminPanel({ isOpen, onClose, adminCaracteristica, adminNumero }
                       </div>
                       {Object.keys(porTaller).length > 0 && (() => {
                         const totalGlobalRec = Object.values(porTaller).reduce((acc, v) => acc + v.recaudado, 0)
-                        const totalGlobalPage = Math.round(totalGlobalRec * 0.09)
+                        const totalGlobalPage = Object.values(porTaller).reduce((acc, v) => acc + v.page, 0)
                         return (
                           <div className="flex flex-col gap-1 mb-2">
                             {Object.entries(porTaller).map(([key, vals]) => (
@@ -1721,7 +1732,7 @@ export function AdminPanel({ isOpen, onClose, adminCaracteristica, adminNumero }
                         <span className="text-base font-bold text-green-800 dark:text-green-200">
                           ${inscripcionesRealizadas.reduce((acc, i) => acc + (i.monto_pagado ?? 0), 0).toLocaleString("es-AR")} ARS
                         </span>
-                        <span className="text-base text-orange-500 dark:text-orange-400">— Page: ${Math.round(inscripcionesRealizadas.reduce((acc, i) => acc + (i.monto_pagado ?? 0), 0) * 0.09).toLocaleString("es-AR")} ARS</span>
+                        <span className="text-base text-orange-500 dark:text-orange-400">— Page: ${Math.round(inscripcionesRealizadas.reduce((acc, i) => acc + (i.monto_pagado ?? 0) * porcentajePage(i.taller_slug), 0)).toLocaleString("es-AR")} ARS</span>
                       </div>
                       <Button
                         onClick={() => exportarCSVInscripciones(inscripcionesRealizadas)}
@@ -2537,7 +2548,7 @@ function TablaInscripciones({
                 </td>
                 {pageFeePagado && (
                   <td className="px-2 py-2 text-center">
-                    <span title="Page 9% pagado" className="inline-flex items-center justify-center w-5 h-5 rounded bg-orange-500 text-white">
+                    <span title={`Page ${Math.round(porcentajePage(ins.taller_slug) * 100)}% pagado`} className="inline-flex items-center justify-center w-5 h-5 rounded bg-orange-500 text-white">
                       <Check className="w-3 h-3" strokeWidth={3} />
                     </span>
                   </td>

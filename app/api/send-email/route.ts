@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
     const fechaInscripcion = new Date().toLocaleDateString("es-AR", { day: "numeric", month: "long", year: "numeric" })
 
     const montoSena = precioFinal ? Math.ceil(precioFinal * 0.35 / 1000) * 1000 : 0
-    const montoAcordado = modalidadPago === "sena" ? montoSena : precioFinal
+    const montoAcordado = body.montoTransferir ? Number(body.montoTransferir) : modalidadPago === "sena" ? montoSena : precioFinal
 
     const metodoPagoLabel = body.metodoPagoTexto
       ? String(body.metodoPagoTexto)

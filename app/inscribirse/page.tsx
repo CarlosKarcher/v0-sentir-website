@@ -365,6 +365,7 @@ function InscribirseForm() {
           moneda: tallerData?.moneda ?? "ARS",
           modalidadPago: esFormacion ? (pagaEnCuotas ? "formacion_cuotas" : "formacion_contado") : modalidadPago,
           cuotas: esFormacion ? null : cuotas,
+          montoTransferir: pagaEnCuotas ? cuotaValor : null,
           metodoPagoTexto: esFormacion
             ? (pagaEnCuotas ? `En cuotas: ${cuotasCantidad} cuotas de ${cuotaValor!.toLocaleString("es-AR")}` : "Pago de Contado")
             : null,
@@ -629,10 +630,10 @@ function InscribirseForm() {
               <p className="text-amber-700 dark:text-amber-300">
                 Monto:{" "}
                 <strong>
-                  ${(pagaEnCuotas ? totalCuotas : precios.precioFinal).toLocaleString("es-AR")} {tallerData?.moneda}
+                  ${(pagaEnCuotas ? cuotaValor! : precios.precioFinal).toLocaleString("es-AR")} {tallerData?.moneda}
                   {pagaEnCuotas && (
                     <span className="font-normal text-amber-600 dark:text-amber-400 ml-1">
-                      ({cuotasCantidad} cuotas de ${cuotaValor!.toLocaleString("es-AR")})
+                      (por cuota — {cuotasCantidad} cuotas, total ${totalCuotas.toLocaleString("es-AR")})
                     </span>
                   )}
                   {!pagaEnCuotas && precios.descuentoMonto > 0 && (

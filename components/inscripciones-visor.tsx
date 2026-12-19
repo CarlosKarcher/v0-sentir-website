@@ -30,6 +30,14 @@ interface InscVisor {
   cuota_valor: number | null
 }
 
+interface TallerSede {
+  id: string
+  nombre: string
+  slug: string
+  sede: string | null
+  fecha_inicio: string | null
+}
+
 const FORMA_PAGO: Record<string, string> = {
   transferencia_total: "Pago total",
   transferencia: "Transferencia",
@@ -72,6 +80,7 @@ export function InscripcionesVisor({
   const [cargando, setCargando] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [tallerSel, setTallerSel] = useState<string>("proximos")
+  const [talleresSede, setTalleresSede] = useState<TallerSede[]>([])
 
   const cargar = async () => {
     setCargando(true)
@@ -80,11 +89,17 @@ export function InscripcionesVisor({
       p_caracteristica: caracteristica,
       p_numero: numero,
     })
-    if (err || (data && !Array.isArray(data))) {
+    // Formato nuevo: { talleres, inscripciones }. Formato viejo: array de inscripciones.
+    if (err || data?.error) {
       setError(err?.message || data?.error || "No se pudieron cargar los inscriptos")
       setDatos([])
+      setTalleresSede([])
+    } else if (Array.isArray(data)) {
+      setDatos(data as InscVisor[])
+      setTalleresSede([])
     } else {
-      setDatos((data ?? []) as InscVisor[])
+      setDatos((data?.inscripciones ?? []) as InscVisor[])
+      setTalleresSede((data?.talleres ?? []) as TallerSede[])
     }
     setCargando(false)
   }
@@ -96,9 +111,17 @@ export function InscripcionesVisor({
 
   const hoy = new Date().toISOString().slice(0, 10)
 
-  // Lista de talleres disponibles (para el selector)
+  // Lista de talleres disponibles (para el selector): los de la sede aunque no tengan inscriptos + los que tengan
   const talleres = useMemo(() => {
     const m = new Map<string, { id: string; label: string; fecha: string }>()
+    talleresSede.forEach(t => {
+      const fecha = (t.fecha_inicio ?? "").slice(0, 10)
+      m.set(t.id, {
+        id: t.id,
+        label: `${t.nombre}${t.sede ? ` — ${t.sede}` : ""}${fecha ? ` — ${fechaCorta(fecha)}` : ""}`,
+        fecha,
+      })
+    })
     datos.forEach(d => {
       if (!m.has(d.taller_id)) {
         const fecha = (d.taller_fecha_inicio ?? "").slice(0, 10)
@@ -110,7 +133,7 @@ export function InscripcionesVisor({
       }
     })
     return Array.from(m.values()).sort((a, b) => a.fecha.localeCompare(b.fecha))
-  }, [datos])
+  }, [datos, talleresSede])
 
   const filtrados = datos.filter(d => {
     if (tallerSel === "todos") return true

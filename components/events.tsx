@@ -34,6 +34,30 @@ function FlyerButton({ src, alt, label = "Ver Flyer" }: { src: string; alt: stri
   )
 }
 
+// Botón "Ver Detalle" con texto en pop-up (usado en Formaciones)
+function DetalleButton({ titulo, children }: { titulo: string; children: React.ReactNode }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <Button variant="outline" size="sm" className="flex items-center gap-2" onClick={() => setOpen(true)}>
+        <ClipboardList className="h-4 w-4" />
+        Ver Detalle
+      </Button>
+      {open && (
+        <div className="fixed inset-0 z-[9998] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setOpen(false)}>
+          <div className="bg-background rounded-lg shadow-2xl max-w-lg w-full max-h-[85vh] flex flex-col" onClick={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between px-5 py-3 border-b">
+              <h3 className="font-bold text-lg">{titulo}</h3>
+              <button type="button" onClick={() => setOpen(false)} className="text-2xl leading-none text-muted-foreground hover:text-foreground" aria-label="Cerrar">×</button>
+            </div>
+            <div className="px-5 py-4 overflow-y-auto text-sm space-y-3">{children}</div>
+          </div>
+        </div>
+      )}
+    </>
+  )
+}
+
 // Talleres que requieren login obligatorio para inscribirse
 const TALLERES_REQUIEREN_LOGIN = new Set(["transformacion", "metas-y-logros"])
 
@@ -1253,7 +1277,30 @@ export function Events() {
                   <span>Duración: 9 meses</span>
                 </div>
                 <div className="flex flex-col sm:flex-row flex-wrap gap-2 pt-2">
-                  <FlyerButton src="/Formacion de Mujer medicina 2027.jpeg" alt="Formación Mujer Medicina" label="Ver Detalle" />
+                  <DetalleButton titulo="🌿 Mujer Medicina">
+                    <p className="font-semibold italic">Camino de regreso a la raíz</p>
+                    <p>Formación vivencial 2027</p>
+                    <p>Te invito a recorrer un camino de transformación personal, recuperando saberes ancestrales e integrándolos en nuestra vida cotidiana.</p>
+                    <p>Vamos a trabajar con la sabiduría andina, la conexión con la Pacha, el manejo y la protección energética, animales de poder, plantas sagradas, velomancia, rituales de nuestras abuelas, rito del útero, rito del corazón, recuperación de fracturas del alma y temazcal, entre otras prácticas.</p>
+                    <p>Mi forma de trabajar parte siempre de tu propia transformación personal, incorporando herramientas que también te permitan acompañar los procesos de otras personas.</p>
+                    <p className="font-semibold">✨ No necesitás conocimientos previos.</p>
+                    <p className="font-semibold">🗓️ Modalidad de la formación:</p>
+                    <ul className="list-disc pl-5 space-y-1">
+                      <li>Abril, sábado 10 y domingo 11: primer encuentro presencial en Río Gallegos.</li>
+                      <li>Julio: segundo encuentro presencial, fecha a definir.</li>
+                      <li>Fines de noviembre o principios de diciembre: encuentro presencial de cierre con Temazcal.</li>
+                    </ul>
+                    <p>Durante el recorrido tendremos encuentros virtuales semanales de aproximadamente una hora y media, a través de Google Meet.</p>
+                    <p>Se entrega certificado de participación.</p>
+                    <p className="font-semibold">Valor de la formación:</p>
+                    <ul className="list-disc pl-5 space-y-1">
+                      <li>Pago único: $900.000.</li>
+                      <li>9 cuotas mensuales de $120.000.</li>
+                    </ul>
+                    <p>Los cupos son limitados y podés reservar tu lugar con $60.000, correspondientes al 50% de la primera cuota.</p>
+                    <p>Si sentís que llegó el momento de conectar con tus raíces, descubrir tu propia fuerza e integrar la sabiduría ancestral en tu vida, me encantaría acompañarte en este camino.</p>
+                  </DetalleButton>
+                  <FlyerButton src="/Formacion de Mujer medicina 2027.jpeg" alt="Flyer - Formación Mujer Medicina" />
                   <Button
                     variant="outline"
                     size="sm"

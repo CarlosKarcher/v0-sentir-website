@@ -1160,7 +1160,7 @@ export function Events() {
               </div>
               <CardHeader>
                 <div className="flex items-start justify-between gap-2 mb-2">
-                  <Badge variant="secondary">Cupos Completos</Badge>
+                  <Badge className="bg-orange-500 text-white hover:bg-orange-600 border-orange-500">Cupos Completos</Badge>
                   <Badge variant="outline">Formación</Badge>
                 </div>
               </CardHeader>

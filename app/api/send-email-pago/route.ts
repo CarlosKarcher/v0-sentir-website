@@ -20,6 +20,12 @@ export async function POST(req: NextRequest) {
       precioTotal,
     } = body
 
+    // Alias según el taller (igual que en /inscribirse)
+    const slugStr = String(tallerSlug ?? "")
+    const aliasPago = slugStr === "formacion-mujer-medicina" ? "carladu.arte"
+      : slugStr === "biodecodificacion" ? "ckarcher.mp"
+      : "Coach.fercarcamo.mp"
+
     const esParcial = tipo === "parcial"
     const esConstelaciones = (tallerSlug as string ?? "").includes("constelacion")
     const saldoCero = (saldo as number) <= 0
@@ -56,7 +62,7 @@ export async function POST(req: NextRequest) {
             <div style="background:rgba(255,255,255,0.1);border-radius:12px;padding:12px 24px;margin-bottom:24px;">
               <p style="color:rgba(255,255,255,0.6);font-size:11px;text-transform:uppercase;letter-spacing:1px;margin:0 0 4px;">TU SALDO A PAGAR ES</p>
               <p style="font-size:22px;font-weight:bold;margin:0;">$${saldo.toLocaleString("es-AR")}</p>
-              <p style="font-size:22px;font-weight:bold;margin:4px 0 0;">Alias: Coach.fercarcamo.mp</p>
+              <p style="font-size:22px;font-weight:bold;margin:4px 0 0;">Alias: ${aliasPago}</p>
             </div>
             ` : ""}
 

@@ -115,8 +115,8 @@ function InscribirseForm() {
   // Datos de transferencia según el evento
   const esBiodecodificacion = tallerSlug === "biodecodificacion"
   const esMujerMedicina = tallerSlug === "formacion-mujer-medicina"
-  const transferTitular = esMujerMedicina ? "Carla Duarte" : esBiodecodificacion ? "Carlos Karcher" : "Fernando Javier Cárcamo"
-  const transferBanco   = esMujerMedicina ? "" : esBiodecodificacion ? "MercadoPago" : "Mercado Pago"
+  const transferTitular = esMujerMedicina ? "Carla Andrea Duarte" : esBiodecodificacion ? "Carlos Karcher" : "Fernando Javier Cárcamo"
+  const transferBanco   = esMujerMedicina ? "Banco de la Provincia de Buenos Aires" : esBiodecodificacion ? "MercadoPago" : "Mercado Pago"
   const transferAlias   = esMujerMedicina ? "carladu.arte" : esBiodecodificacion ? "ckarcher.mp" : "coach.fercarcamo.mp"
 
   const [tallerData, setTallerData] = useState<Taller | null>(null)

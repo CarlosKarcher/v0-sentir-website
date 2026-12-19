@@ -65,8 +65,8 @@ const OPCIONES_TALLERES = {
   "constelaciones-grupales": "Constelaciones Grupales",
 }
 const OPCIONES_FORMACIONES = {
-  "formacion-constelaciones-familiares": "Formación de Constelaciones Familiares",
-  "formacion-mujer-medicina": "Formación Mujer Medicina",
+  "formacion-constelaciones-familiares": "Formación en Constelaciones Familiares",
+  "formacion-mujer-medicina": "Formación \"Mujer Medicina\"",
 }
 const esFormacion = (slug?: string | null) => !!slug && slug.startsWith("formacion-")
 // Porcentaje de la página (Page) sobre lo recaudado: 9% general, 7% en Mujer Medicina

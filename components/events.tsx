@@ -1156,7 +1156,7 @@ export function Events() {
           <div className="grid sm:grid-cols-2 gap-4 sm:gap-6 max-w-5xl mx-auto">
             <Card className="overflow-hidden relative">
               <div className="bg-blue-900 text-white text-center font-semibold py-3 px-4 text-lg sm:text-xl">
-                Formación de Constelaciones Familiares
+                Formación en Constelaciones Familiares
               </div>
               <CardHeader>
                 <div className="flex items-start justify-between gap-2 mb-2">
@@ -1171,7 +1171,7 @@ export function Events() {
                 </div>
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
                   <Calendar className="h-4 w-4 text-primary flex-shrink-0" />
-                  <span>Inicio: Marzo 2.027</span>
+                  <span>Inicio: 11 de Marzo de 2.027</span>
                 </div>
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
                   <MapPin className="h-4 w-4 text-primary flex-shrink-0" />
@@ -1186,7 +1186,7 @@ export function Events() {
                   <span>Cupo: 15 participantes</span>
                 </div>
                 <div className="flex flex-col sm:flex-row flex-wrap gap-2 pt-2">
-                  <FlyerButton src="/Formacion de Constelacion Familiares 2027.jpeg" alt="Flyer - Formación de Constelaciones Familiares" />
+                  <FlyerButton src="/Formacion de Constelacion Familiares 2027.jpeg" alt="Flyer - Formación en Constelaciones Familiares" />
                   <Button
                     variant="outline"
                     size="sm"
@@ -1211,7 +1211,7 @@ export function Events() {
 
             <Card className="overflow-hidden relative">
               <div className="bg-blue-900 text-white text-center font-semibold py-3 px-4 text-lg sm:text-xl">
-                Formación Mujer Medicina
+                Formación &quot;Mujer Medicina&quot;
               </div>
               <CardHeader>
                 <div className="flex items-start justify-between gap-2 mb-2">
@@ -1277,7 +1277,7 @@ export function Events() {
                 </div>
                 <div className="pt-3">
                   <a
-                    href={`/inscribirse?taller=formacion-mujer-medicina&id=6f74fd8e-bc95-4635-96cc-fd033633dc8e&localidad=${encodeURIComponent("Río Gallegos")}&evento=${encodeURIComponent("Formación Mujer Medicina — Inicio Sábado 10 de Abril de 2027")}&back=formaciones`}
+                    href={`/inscribirse?taller=formacion-mujer-medicina&id=6f74fd8e-bc95-4635-96cc-fd033633dc8e&localidad=${encodeURIComponent("Río Gallegos")}&evento=${encodeURIComponent("Formación \"Mujer Medicina\" — Inicio Sábado 10 de Abril de 2027")}&back=formaciones`}
                     className="flex items-center justify-center gap-2 w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors text-sm"
                   >
                     <ClipboardList className="h-4 w-4" />

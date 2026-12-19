@@ -1790,6 +1790,23 @@ export function AdminPanel({ isOpen, onClose, adminCaracteristica, adminNumero }
   )
 }
 
+// Alias de transferencia según el taller (igual que en /inscribirse)
+const aliasPorTaller = (slug?: string | null) =>
+  slug === "formacion-mujer-medicina" ? "carladu.arte" : slug === "biodecodificacion" ? "ckarcher.mp" : "coach.fercarcamo.mp"
+
+function BotonCopiarAlias({ texto }: { texto: string }) {
+  const [copiado, setCopiado] = useState(false)
+  return (
+    <button
+      type="button"
+      onClick={() => { navigator.clipboard.writeText(texto); setCopiado(true); setTimeout(() => setCopiado(false), 2000) }}
+      className="text-xs font-semibold px-3 py-1 rounded-full border border-white/40 bg-white/10 hover:bg-white/20 text-white transition-colors"
+    >
+      {copiado ? "¡Copiado!" : "Copiar alias"}
+    </button>
+  )
+}
+
 const METODO_PAGO_LABEL: Record<string, string> = {
   transferencia_total: "Pago total",
   tarjeta_credito: "Tarjeta de Crédito",
@@ -1980,7 +1997,7 @@ function TablaInscripciones({
       ``,
       `Fecha de inscripción: ${fechaInscripcion}`,
       ``,
-      (() => { const precio = ins.precio_inscripto ?? calcularPrecioFinal({ precio: ins.taller_precio, descuento_tipo: ins.taller_descuento_tipo, descuento_valor: ins.taller_descuento_valor }).precioFinal; const saldo = precio - (ins.monto_pagado ?? 0); return precio > 0 ? `Tu saldo a pagar es: $${saldo.toLocaleString("es-AR")}` : "" })(),
+      (() => { const precio = ins.precio_inscripto ?? calcularPrecioFinal({ precio: ins.taller_precio, descuento_tipo: ins.taller_descuento_tipo, descuento_valor: ins.taller_descuento_valor }).precioFinal; const saldo = precio - (ins.monto_pagado ?? 0); return precio > 0 ? `Tu saldo a pagar es: $${saldo.toLocaleString("es-AR")}\nAlias: ${aliasPorTaller(ins.taller_slug)}` : "" })(),
       ``,
       ...(!(ins.taller_fecha_inicio && new Date() > new Date(ins.taller_fecha_inicio)) ? [`Gracias, te Esperamos.!!`, ``] : []),
       `*Sentir* 🔥`,
@@ -2221,8 +2238,9 @@ function TablaInscripciones({
                       <p className="text-white font-semibold text-base">
                         ${saldo.toLocaleString("es-AR")}
                       </p>
-                      <p className="text-white font-semibold text-base">
-                        Alias: Coach.fercarcamo.mp
+                      <p className="text-white font-semibold text-base flex items-center justify-center gap-2 flex-wrap">
+                        Alias: {aliasPorTaller(inscripcionMensaje.taller_slug)}
+                        <BotonCopiarAlias texto={aliasPorTaller(inscripcionMensaje.taller_slug)} />
                       </p>
                     </div>
                   )

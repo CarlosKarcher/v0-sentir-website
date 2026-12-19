@@ -20,6 +20,20 @@ const getWhatsAppLink = (phoneNumber: string) => {
   return `https://wa.me/${cleanNumber}`
 }
 
+// Botón "Ver Flyer" simple con pop-up (usado en Formaciones)
+function FlyerButton({ src, alt }: { src: string; alt: string }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <Button variant="outline" size="sm" className="flex items-center gap-2" onClick={() => setOpen(true)}>
+        <FileText className="h-4 w-4" />
+        Ver Flyer
+      </Button>
+      {open && <ImagePopup src={encodeURI(src)} alt={alt} isOpen={open} onClose={() => setOpen(false)} />}
+    </>
+  )
+}
+
 // Talleres que requieren login obligatorio para inscribirse
 const TALLERES_REQUIEREN_LOGIN = new Set(["transformacion", "metas-y-logros"])
 
@@ -1190,10 +1204,7 @@ export function Events() {
                   <span>Cupo: 15 participantes</span>
                 </div>
                 <div className="flex flex-col sm:flex-row flex-wrap gap-2 pt-2">
-                  <Button variant="outline" size="sm" className="flex items-center gap-2" disabled>
-                    <FileText className="h-4 w-4" />
-                    Ver Flyer
-                  </Button>
+                  <FlyerButton src="/Formacion de Constelacion Familiares 2027.jpeg" alt="Flyer - Formación de Constelaciones Familiares" />
                   <Button variant="outline" size="sm" className="flex items-center gap-2" disabled>
                     <Phone className="h-4 w-4" />
                     Contacto

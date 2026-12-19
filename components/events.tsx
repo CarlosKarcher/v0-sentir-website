@@ -1270,9 +1270,9 @@ export function Events() {
                 </div>
                 <div className="flex items-start gap-2 text-sm text-muted-foreground">
                   <MapPin className="h-4 w-4 text-primary flex-shrink-0 mt-0.5" />
-                  <span>Modalidad: Mixta (Presencial: 3 encuentros en el año y Virtual: encuentros semanales)</span>
-                </div>
-                <div>
+                  <div className="flex-1">
+                  <span>Modalidad: Mixta (Presencial: 3 encuentros en el año y Virtual: encuentros semanales).</span>{" "}
+                  <span className="inline-block align-middle ml-1">
                     <DetalleButton titulo="🌿 Mujer Medicina">
                       <p className="font-semibold italic">Camino de regreso a la raíz</p>
                       <p>Formación vivencial 2027</p>
@@ -1296,6 +1296,8 @@ export function Events() {
                       <p>Los cupos son limitados y podés reservar tu lugar con $60.000, correspondientes al 50% de la primera cuota.</p>
                       <p>Si sentís que llegó el momento de conectar con tus raíces, descubrir tu propia fuerza e integrar la sabiduría ancestral en tu vida, me encantaría acompañarte en este camino.</p>
                     </DetalleButton>
+                  </span>
+                  </div>
                 </div>
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
                   <Clock className="h-4 w-4 text-primary flex-shrink-0" />

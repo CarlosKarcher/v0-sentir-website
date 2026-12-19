@@ -54,6 +54,22 @@ type Nomembro = {
 }
 
 type Vista = "menu" | "inscripciones" | "miembros" | "nomembros" | "taller" | "realizados"
+// Opciones del alta en Precios. Las formaciones se distinguen por el prefijo "formacion-" en el slug.
+const OPCIONES_TALLERES = {
+  "autoconocimiento": "Autoconocimiento",
+  "transformacion": "Transformación",
+  "metas-y-logros": "Metas & Logros",
+  "camino-del-guerrero": "El Camino del Guerrero",
+  "biodecodificacion": "Biodecodificación",
+  "sanando-mi-nino-interior": "Sanando mi Niño Interior",
+  "constelaciones-grupales": "Constelaciones Grupales",
+}
+const OPCIONES_FORMACIONES = {
+  "formacion-constelaciones-familiares": "Formación de Constelaciones Familiares",
+  "formacion-mujer-medicina": "Formación Mujer Medicina",
+}
+const esFormacion = (slug?: string | null) => !!slug && slug.startsWith("formacion-")
+
 type InscripcionesTab = "inscriptos" | "precios" | "por_taller" | "morosos" | "historicos"
 
 const TALLERES = [
@@ -111,6 +127,7 @@ export function AdminPanel({ isOpen, onClose, adminCaracteristica, adminNumero }
   const [precioEdit, setPrecioEdit] = useState({ precio: "", sede: "", descuento_tipo: "porcentaje" as "porcentaje" | "monto_fijo" | null, descuento_valor: "", descuento_hasta: "", acepta_transferencia: true, acepta_tarjeta: true, acepta_sena: true, fecha_inicio: "" })
   const [guardandoPrecio, setGuardandoPrecio] = useState(false)
   const [agregandoTaller, setAgregandoTaller] = useState(false)
+  const [preciosSubTab, setPreciosSubTab] = useState<"talleres" | "formaciones">("talleres")
   const [nuevoTaller, setNuevoTaller] = useState({ slug: "", nombre: "", sede: "", precio: "", descuento_tipo: "" as "porcentaje" | "monto_fijo" | "", descuento_valor: "", descuento_hasta: "", fecha_inicio: "" })
   const [accionInscripcion, setAccionInscripcion] = useState<string | null>(null) // inscripcion id en proceso
   const [confirmDialog, setConfirmDialog] = useState<{ titulo: string; mensaje: string; tipo: "confirm" | "info"; textoConfirmar?: string; onConfirm?: () => void } | null>(null)
@@ -812,7 +829,7 @@ export function AdminPanel({ isOpen, onClose, adminCaracteristica, adminNumero }
                     Inscriptos
                   </button>
                   <button
-                    onClick={() => { setInscripcionesTab("precios"); if (talleresList.length === 0) cargarTalleres() }}
+                    onClick={() => { setInscripcionesTab("precios"); setPreciosSubTab("talleres"); setAgregandoTaller(false); if (talleresList.length === 0) cargarTalleres() }}
                     className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                       inscripcionesTab === "precios"
                         ? "bg-primary text-primary-foreground"
@@ -929,13 +946,27 @@ export function AdminPanel({ isOpen, onClose, adminCaracteristica, adminNumero }
                 {/* Tab Precios */}
                 {!cargando && inscripcionesTab === "precios" && (
                   <div className="space-y-3">
-                    <div className="flex justify-end gap-2">
-                      <Button size="sm" variant="outline" onClick={() => setAgregandoSede(true)} className="gap-2">
-                        + Agregar sede
-                      </Button>
-                      <Button size="sm" onClick={() => setAgregandoTaller(true)} disabled={agregandoTaller} className="gap-2">
-                        + Agregar taller
-                      </Button>
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <div className="flex gap-1 border-b border-border">
+                        {(["talleres", "formaciones"] as const).map(st => (
+                          <button
+                            key={st}
+                            type="button"
+                            onClick={() => { setPreciosSubTab(st); setAgregandoTaller(false); setNuevoTaller({ slug: "", nombre: "", sede: "", precio: "", descuento_tipo: "", descuento_valor: "", descuento_hasta: "", fecha_inicio: "" }) }}
+                            className={`px-4 py-2 text-sm font-semibold -mb-px border-b-2 transition-colors ${preciosSubTab === st ? "border-blue-900 text-blue-900 dark:border-blue-300 dark:text-blue-300" : "border-transparent text-muted-foreground hover:text-foreground"}`}
+                          >
+                            {st === "talleres" ? "Talleres" : "Formaciones"}
+                          </button>
+                        ))}
+                      </div>
+                      <div className="flex gap-2">
+                        <Button size="sm" variant="outline" onClick={() => setAgregandoSede(true)} className="gap-2">
+                          + Agregar sede
+                        </Button>
+                        <Button size="sm" onClick={() => setAgregandoTaller(true)} disabled={agregandoTaller} className="gap-2">
+                          {preciosSubTab === "formaciones" ? "+ Agregar formación" : "+ Agregar taller"}
+                        </Button>
+                      </div>
                     </div>
 
                     {/* Modal agregar sede */}
@@ -980,7 +1011,7 @@ export function AdminPanel({ isOpen, onClose, adminCaracteristica, adminNumero }
                       <table className="w-full text-sm border-collapse">
                         <thead>
                           <tr className="border-b-2 border-border bg-muted/50">
-                            <th className="text-left px-3 py-2 font-semibold">Taller</th>
+                            <th className="text-left px-3 py-2 font-semibold">{preciosSubTab === "formaciones" ? "Formación" : "Taller"}</th>
                             <th className="text-left px-3 py-2 font-semibold whitespace-nowrap">Fecha Inicio</th>
                             <th className="text-left px-3 py-2 font-semibold">Sede</th>
                             <th className="text-right px-3 py-2 font-semibold whitespace-nowrap">Precio Real</th>
@@ -1001,19 +1032,15 @@ export function AdminPanel({ isOpen, onClose, adminCaracteristica, adminNumero }
                                   value={nuevoTaller.slug}
                                   onChange={e => {
                                     const slug = e.target.value
-                                    const nombre = { "autoconocimiento": "Autoconocimiento", "transformacion": "Transformación", "metas-y-logros": "Metas & Logros", "camino-del-guerrero": "El Camino del Guerrero", "biodecodificacion": "Biodecodificación", "sanando-mi-nino-interior": "Sanando mi Niño Interior", "constelaciones-grupales": "Constelaciones Grupales" }[slug] || ""
+                                    const nombre = ({ ...OPCIONES_TALLERES, ...OPCIONES_FORMACIONES } as Record<string, string>)[slug] || ""
                                     setNuevoTaller(p => ({ ...p, slug, nombre }))
                                   }}
                                   className="border border-border rounded px-2 py-1 text-sm bg-background w-full"
                                 >
-                                  <option value="">— Taller —</option>
-                                  <option value="autoconocimiento">Autoconocimiento</option>
-                                  <option value="transformacion">Transformación</option>
-                                  <option value="metas-y-logros">Metas & Logros</option>
-                                  <option value="camino-del-guerrero">El Camino del Guerrero</option>
-                                  <option value="biodecodificacion">Biodecodificación</option>
-                                  <option value="sanando-mi-nino-interior">Sanando mi Niño Interior</option>
-                                  <option value="constelaciones-grupales">Constelaciones Grupales</option>
+                                  <option value="">{preciosSubTab === "formaciones" ? "— Formación —" : "— Taller —"}</option>
+                                  {Object.entries(preciosSubTab === "formaciones" ? OPCIONES_FORMACIONES : OPCIONES_TALLERES).map(([slug, nombre]) => (
+                                    <option key={slug} value={slug}>{nombre}</option>
+                                  ))}
                                 </select>
                               </td>
                               <td className="px-3 py-2">
@@ -1089,7 +1116,7 @@ export function AdminPanel({ isOpen, onClose, adminCaracteristica, adminNumero }
                               </td>
                             </tr>
                           )}
-                          {talleresList.filter(t => !t.fecha_inicio || t.fecha_inicio.slice(0, 10) >= new Date().toISOString().slice(0, 10)).map((t, i) => {
+                          {talleresList.filter(t => esFormacion(t.slug) === (preciosSubTab === "formaciones")).filter(t => !t.fecha_inicio || t.fecha_inicio.slice(0, 10) >= new Date().toISOString().slice(0, 10)).map((t, i) => {
                             const precios = calcularPrecioFinal(t)
                             const editando = editandoPrecio === t.id
                             return (

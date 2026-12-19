@@ -198,19 +198,19 @@ export function Header({ onAnotate }: HeaderProps) {
 
               <NavigationMenuItem>
                 <NavigationMenuLink
-                  href="#proximos-eventos"
+                  href="#formaciones"
                   className={cn("group inline-flex h-10 w-max items-center justify-center rounded-md bg-background px-4 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground focus:outline-none disabled:pointer-events-none disabled:opacity-50")}
                 >
-                  Próximos Eventos
+                  Formaciones
                 </NavigationMenuLink>
               </NavigationMenuItem>
 
               <NavigationMenuItem>
                 <NavigationMenuLink
-                  href="#formaciones"
+                  href="#proximos-eventos"
                   className={cn("group inline-flex h-10 w-max items-center justify-center rounded-md bg-background px-4 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground focus:outline-none disabled:pointer-events-none disabled:opacity-50")}
                 >
-                  Formaciones
+                  Próximos Eventos
                 </NavigationMenuLink>
               </NavigationMenuItem>
 
@@ -365,8 +365,8 @@ export function Header({ onAnotate }: HeaderProps) {
                 <a href="#ofrecemos" className="text-lg font-medium hover:text-primary transition-colors" onClick={() => setIsOpen(false)}>Qué Ofrecemos</a>
                 <a href="#para-quien" className="text-lg font-medium hover:text-primary transition-colors" onClick={() => setIsOpen(false)}>A Quién Va Dirigido</a>
                 {/* Agenda de Turnos: oculta del menú por ahora */}
-                <a href="#proximos-eventos" className="text-lg font-medium hover:text-primary transition-colors" onClick={() => setIsOpen(false)}>Próximos Eventos</a>
                 <a href="#formaciones" className="text-lg font-medium hover:text-primary transition-colors" onClick={() => setIsOpen(false)}>Formaciones</a>
+                <a href="#proximos-eventos" className="text-lg font-medium hover:text-primary transition-colors" onClick={() => setIsOpen(false)}>Próximos Eventos</a>
                 <a href="#equipo" className="text-lg font-medium hover:text-primary transition-colors" onClick={() => setIsOpen(false)}>Equipo</a>
                 {puedeEsencia ? (
                   <a href="/esencia" target="_blank" rel="noopener" className="text-lg font-medium hover:text-primary transition-colors" onClick={() => setIsOpen(false)}>

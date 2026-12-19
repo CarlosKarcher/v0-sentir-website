@@ -49,6 +49,8 @@ const ESTADO_COLOR: Record<string, string> = {
 }
 
 const pesos = (n: number) => `$${n.toLocaleString("es-AR")}`
+// Porcentaje de la página (igual que en el panel admin): 7% Mujer Medicina, 9% el resto
+const porcentajePage = (slug?: string | null) => slug === "formacion-mujer-medicina" ? 0.07 : 0.09
 const fechaCorta = (f: string | null) => {
   if (!f) return ""
   const [y, m, d] = f.slice(0, 10).split("-")
@@ -119,8 +121,12 @@ export function InscripcionesVisor({
   if (!isOpen) return null
 
   const activos = filtrados.filter(d => d.estado !== "cancelado" && !d.abandono)
-  const totalARecaudar = activos.reduce((acc, d) => acc + Number(d.precio_inscripto ?? d.taller_precio ?? 0), 0)
-  const totalRecaudado = filtrados.reduce((acc, d) => acc + Number(d.monto_pagado ?? 0), 0)
+  // Totales: sólo para formaciones (en talleres no se muestran)
+  const formacion = filtrados.filter(d => d.taller_slug?.startsWith("formacion-"))
+  const totalARecaudar = formacion.filter(d => d.estado !== "cancelado" && !d.abandono).reduce((acc, d) => acc + Number(d.precio_inscripto ?? d.taller_precio ?? 0), 0)
+  const totalRecaudado = formacion.reduce((acc, d) => acc + Number(d.monto_pagado ?? 0), 0)
+  const totalPage = Math.round(formacion.reduce((acc, d) => acc + Number(d.monto_pagado ?? 0) * porcentajePage(d.taller_slug), 0))
+  const pctPage = formacion.length ? Math.round(porcentajePage(formacion[0].taller_slug) * 100) : 0
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-2 sm:p-4">
@@ -152,12 +158,20 @@ export function InscripcionesVisor({
           </select>
           <span className="text-sm font-semibold bg-muted rounded-full px-3 py-1">{filtrados.length} inscripciones</span>
           <span className="text-sm font-semibold text-green-700 dark:text-green-300 bg-green-100 dark:bg-green-900/40 rounded-full px-3 py-1">{activos.length} activos</span>
-          <span className="text-sm bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg px-3 py-1">
-            Total a Rec: <strong>{pesos(totalARecaudar)}</strong>
-          </span>
-          <span className="text-sm bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-800 rounded-lg px-3 py-1">
-            Total recaudado: <strong>{pesos(totalRecaudado)}</strong>
-          </span>
+          {formacion.length > 0 && (
+            <>
+              <span className="text-sm font-semibold text-muted-foreground">{formacion[0].taller_nombre}:</span>
+              <span className="text-sm bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg px-3 py-1">
+                Total a Rec: <strong>{pesos(totalARecaudar)}</strong>
+              </span>
+              <span className="text-sm bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-800 rounded-lg px-3 py-1">
+                Total recaudado: <strong>{pesos(totalRecaudado)}</strong>
+              </span>
+              <span className="text-sm bg-orange-50 dark:bg-orange-950/30 border border-orange-200 dark:border-orange-800 rounded-lg px-3 py-1 text-orange-700 dark:text-orange-300">
+                A pagar a la página ({pctPage}%): <strong>{pesos(totalPage)}</strong>
+              </span>
+            </>
+          )}
         </div>
 
         <div className="overflow-auto flex-1">

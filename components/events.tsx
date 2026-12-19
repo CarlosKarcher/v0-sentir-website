@@ -1155,15 +1155,14 @@ export function Events() {
           </div>
           <div className="grid sm:grid-cols-2 gap-4 sm:gap-6 max-w-5xl mx-auto">
             <Card className="overflow-hidden relative">
-              <div className="bg-blue-900 text-white text-center font-bold py-2 text-sm sm:text-base tracking-wide">
-                CUPOS COMPLETOS
+              <div className="bg-blue-900 text-white text-center font-semibold py-3 px-4 text-lg sm:text-xl">
+                Formación de Constelaciones Familiares
               </div>
               <CardHeader>
                 <div className="flex items-start justify-between gap-2 mb-2">
                   <Badge variant="secondary">Cupos Completos</Badge>
                   <Badge variant="outline">Formación</Badge>
                 </div>
-                <CardTitle className="text-lg sm:text-xl">Formación de Constelaciones Familiares</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -1211,12 +1210,14 @@ export function Events() {
             </Card>
 
             <Card className="overflow-hidden relative">
+              <div className="bg-blue-900 text-white text-center font-semibold py-3 px-4 text-lg sm:text-xl">
+                Formación Mujer Medicina
+              </div>
               <CardHeader>
                 <div className="flex items-start justify-between gap-2 mb-2">
                   <Badge className="bg-blue-900 text-white hover:bg-blue-800 border-blue-900">Cupos disponibles</Badge>
                   <Badge variant="outline">Formación</Badge>
                 </div>
-                <CardTitle className="text-lg sm:text-xl">Formación Mujer Medicina</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">

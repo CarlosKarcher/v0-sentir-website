@@ -1170,6 +1170,10 @@ export function Events() {
               </CardHeader>
               <CardContent className="space-y-3">
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Calendar className="h-4 w-4 text-primary flex-shrink-0" />
+                  <span>Inicio: Marzo 2.027</span>
+                </div>
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
                   <MapPin className="h-4 w-4 text-primary flex-shrink-0" />
                   <span>Modalidad: On-Line - Vía Zoom</span>
                 </div>

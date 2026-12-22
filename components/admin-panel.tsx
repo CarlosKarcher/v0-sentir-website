@@ -184,15 +184,16 @@ export function AdminPanel({ isOpen, onClose, adminCaracteristica, adminNumero }
 
   const cargarInscripcionesRealizadas = async () => {
     setCargando(true)
-    const { data } = await supabase
-      .from("inscripciones_realizadas")
-      .select("*, talleres(nombre, slug)")
-      .order("creado_en", { ascending: false })
+    // Vía función con chequeo de admin (la tabla tiene RLS)
+    const { data } = await supabase.rpc("listar_inscripciones_realizadas", {
+      p_admin_caracteristica: adminCaracteristica,
+      p_admin_numero: adminNumero,
+    })
     if (Array.isArray(data)) {
       setInscripcionesRealizadas(data.map((r: any) => ({
         ...r,
-        taller_nombre: r.talleres?.nombre ?? "",
-        taller_slug: r.talleres?.slug ?? "",
+        taller_nombre: r.taller_nombre ?? "",
+        taller_slug: r.taller_slug ?? "",
       })) as InscripcionConTaller[])
     }
     setCargando(false)

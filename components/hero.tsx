@@ -6,6 +6,7 @@ import { ArrowRight } from "lucide-react"
 import { useState, useEffect } from "react"
 import { scrollToElement } from "@/lib/scroll"
 import { SECTION_IDS } from "@/lib/constants"
+import { MisInscripcionesCartel } from "@/components/mis-inscripciones-cartel"
 
 const heroImages = [
   {
@@ -188,6 +189,7 @@ export function Hero({ onAnotate }: { onAnotate?: () => void }) {
             PLANNER 2027 de Sentir
           </a>
           <p className="mt-2 text-lg sm:text-xl md:text-2xl font-bold text-yellow-600">Llevatelo de Regalo.!!!!!</p>
+          <MisInscripcionesCartel />
         </div>
 
         {/* Alianza SENTIR + ACEPTAR ES CRECER — oculta por ahora */}

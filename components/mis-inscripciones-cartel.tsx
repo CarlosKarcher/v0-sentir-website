@@ -54,13 +54,15 @@ export function MisInscripcionesCartel() {
 
   if (!email || items.length === 0) return null
 
-  const mujer = esMujer(items[0]?.nombre || nombreUsuario || "")
+  const primerNombre = (items[0]?.nombre || nombreUsuario || "").trim().split(/\s+/)[0] || ""
+  const nombreLindo = primerNombre ? primerNombre.charAt(0).toUpperCase() + primerNombre.slice(1).toLowerCase() : ""
+  const mujer = esMujer(primerNombre)
   const inscripto = mujer === null ? "inscripta/o" : mujer ? "inscripta" : "inscripto"
 
   return (
     <div className="mt-4 titilar text-center">
       <p className="text-lg sm:text-xl md:text-2xl font-black text-green-700 dark:text-green-400">
-        Ya estás {inscripto} en {items.length > 1 ? "los Talleres:" : "el Taller:"}
+        {nombreLindo ? `${nombreLindo}, ya` : "Ya"} estás {inscripto} en {items.length > 1 ? "los Talleres:" : "el Taller:"}
       </p>
       {items.map((it, i) => (
         <p key={i} className="text-base sm:text-lg md:text-xl font-bold text-blue-900 dark:text-blue-300">

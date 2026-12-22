@@ -61,8 +61,7 @@ export function MisInscripcionesCartel() {
 
   return (
     <div className="mt-4 text-center">
-      <div className="titilar">
-      <p className="text-lg sm:text-xl md:text-2xl font-black text-green-700 dark:text-green-400">
+      <p className="titilar text-lg sm:text-xl md:text-2xl font-black text-green-700 dark:text-green-400">
         {nombreLindo ? `${nombreLindo}, ya` : "Ya"} estás {inscripto} en {items.length > 1 ? "los Talleres:" : "el Taller:"}
       </p>
       {items.map((it, i) => (
@@ -70,8 +69,7 @@ export function MisInscripcionesCartel() {
           {it.taller_nombre}{it.sede ? ` — ${it.sede}` : ""}{it.fecha_inicio ? ` — ${fechaLarga(it.fecha_inicio)}` : ""}
         </p>
       ))}
-      </div>
-      <p className="mt-2 text-xl sm:text-2xl md:text-3xl font-black text-yellow-600">¡Te Esperamos...!</p>
+      <p className="text-base sm:text-lg md:text-xl font-bold text-blue-900 dark:text-blue-300">¡Te Esperamos...!</p>
     </div>
   )
 }

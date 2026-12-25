@@ -16,7 +16,7 @@ interface UserContextType {
   email: string | null
   // Nuestra Esencia: miembro con al menos un taller (las constelaciones no cuentan) o administrador
   puedeEsencia: boolean
-  loginWithEmail: (email: string) => Promise<{ encontrado: boolean }>
+  loginWithEmail: (email: string) => Promise<{ encontrado: boolean; bloqueado?: boolean }>
   logout: () => void
 }
 
@@ -103,7 +103,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     }
   }, [])
 
-  const loginWithEmail = async (emailUser: string): Promise<{ encontrado: boolean }> => {
+  const loginWithEmail = async (emailUser: string): Promise<{ encontrado: boolean; bloqueado?: boolean }> => {
     const { data } = await supabase.rpc("buscar_email_registrado", { p_email: emailUser.toLowerCase() })
     if (data?.encontrado) {
       saveSaved(emailUser.toLowerCase())
@@ -120,7 +120,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
       setEstado("registrado")
       return { encontrado: true }
     } else {
-      return { encontrado: false }
+      return { encontrado: false, bloqueado: !!data?.bloqueado }
     }
   }
 

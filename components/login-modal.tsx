@@ -37,12 +37,14 @@ export function LoginModal({ isOpen, onClose, onLoginSuccess }: LoginModalProps)
     if (!email.trim()) { setError("Ingresá tu email"); return }
 
     setCargando(true)
-    const { encontrado } = await loginWithEmail(email.trim())
+    const { encontrado, bloqueado } = await loginWithEmail(email.trim())
     setCargando(false)
 
     if (encontrado) {
       setExito(true)
       setTimeout(() => { onLoginSuccess(); onClose() }, 1500)
+    } else if (bloqueado) {
+      setError("Este email no está habilitado para ingresar.")
     } else {
       // No está en la BD → ingresa como anónimo
       onLoginSuccess()

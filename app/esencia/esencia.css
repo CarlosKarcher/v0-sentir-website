@@ -303,3 +303,19 @@
 @media (prefers-reduced-motion: reduce) {
   .esencia .tutorial-llamada .tutorial-boton, .esencia .tutorial-flecha { animation: none; }
 }
+
+/* ---------- en un solo dispositivo: sin videos, todo al centro y la carta más grande ---------- */
+.esencia .cuerpo.un-dispositivo { grid-template-columns: minmax(0, 1fr); }
+.esencia .un-dispositivo .turno { font-size: 1.3rem; }
+.esencia .personas { display: grid; gap: 12px; justify-items: center; }
+.esencia .personas ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; counter-reset: persona; }
+.esencia .personas li { counter-increment: persona; display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 999px; padding-left: 14px; }
+.esencia .personas li::before { content: counter(persona); color: var(--soft); font-size: 0.8rem; margin-right: 8px; }
+.esencia .personas li button { border: 0; background: transparent; min-height: 42px; padding: 6px 10px 6px 0; }
+.esencia .personas li .sacar { padding: 6px 14px 6px 6px; color: var(--soft); cursor: pointer; }
+.esencia .personas li .sacar:hover { color: #e08a8a; }
+.esencia .personas .sumar { display: flex; gap: 8px; width: min(360px, 100%); }
+.esencia .personas .sumar .texto { min-width: 0; }
+.esencia .personas-partida { text-align: center; }
+.esencia .personas-partida summary { cursor: pointer; color: var(--muted); font-size: 0.88rem; padding: 8px; }
+@media (min-width: 861px) { .esencia .un-dispositivo .carta-lugar { width: min(420px, 100%); } }

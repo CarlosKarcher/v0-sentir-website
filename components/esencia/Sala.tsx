@@ -1,21 +1,59 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useUser } from "@/lib/user-context";
 import { BotonTutorial } from "./Tutorial";
 import { registrarEsencia } from "@/lib/esencia/contador";
-import { CARTAS, CIERRES, ETAPAS, FRASE, MAX_JUGADORES, PERMITIR_PASO, TIPOS } from "@/lib/esencia/cartas";
+import { CARTAS, CIERRES, ETAPAS, FRASE, MAX_JUGADORES, MAX_JUGADORES_LOCAL, PERMITIR_PASO, TEXTO_EN_PERSONA, TIPOS } from "@/lib/esencia/cartas";
 import { DORSO_INICIAL, MAX_NOMBRE, OPCIONES_VUELTAS, puedeVolver, vueltasDe, type Comodin, type Estado, type Jugador } from "@/lib/esencia/juego";
 import { guardarNombre, leerAnfitrion, leerNombre } from "@/lib/esencia/local";
+import { abrirMesaLocal } from "@/lib/esencia/mesa-local";
 import { conectar, useSala } from "@/lib/esencia/red";
 import { DORSOS } from "./Dorsos";
 
 
 const LUZ_CIERRE = "#e9d8b8";
 
+/** true = todos juntos con un solo dispositivo (sin cámaras ni link, y siempre con guía) */
+const UnDispositivo = createContext(false);
+
 export default function Sala({ codigo }: { codigo: string }) {
+  const [anf] = useState(() => leerAnfitrion(codigo));
+  return anf?.unDispositivo ? <SalaUnDispositivo codigo={codigo} nombre={anf.nombre} /> : <SalaADistancia codigo={codigo} />;
+}
+
+function SalaUnDispositivo({ codigo, nombre }: { codigo: string; nombre: string }) {
+  useEffect(() => abrirMesaLocal(codigo, nombre), [codigo, nombre]);
+
+  // la pantalla no se apaga mientras juegan (si el dispositivo lo permite); al volver a la pestaña se pide de nuevo
+  useEffect(() => {
+    type Traba = { release: () => Promise<void> };
+    const nav = navigator as unknown as { wakeLock?: { request: (t: "screen") => Promise<Traba> } };
+    let traba: Traba | null = null;
+    let vivo = true;
+    const pedir = () => {
+      if (document.visibilityState !== "visible") return;
+      nav.wakeLock?.request("screen").then((t) => { if (vivo) traba = t; else t.release().catch(() => {}); }).catch(() => {});
+    };
+    pedir();
+    document.addEventListener("visibilitychange", pedir);
+    return () => {
+      vivo = false;
+      document.removeEventListener("visibilitychange", pedir);
+      traba?.release().catch(() => {});
+    };
+  }, []);
+
+  return (
+    <UnDispositivo.Provider value={true}>
+      <Mesa codigo={codigo} />
+    </UnDispositivo.Provider>
+  );
+}
+
+function SalaADistancia({ codigo }: { codigo: string }) {
   const [anf] = useState(() => leerAnfitrion(codigo));
   const [nombre, setNombre] = useState<string | null>(anf?.nombre ?? null);
   const [local, setLocal] = useState<MediaStream | null | undefined>(undefined); // undefined = pidiendo
@@ -133,6 +171,7 @@ function Antesala({ local, onEntrar }: { local: MediaStream | null | undefined; 
 function Mesa({ codigo }: { codigo: string }) {
   const { estado, conexion, detalle, miId } = useSala();
   const { email: emailSentir } = useUser();
+  const solo = useContext(UnDispositivo);
 
   // hora de fin: el guía la anota cuando el juego pasa a la pantalla final (por "Terminar" o al completar el cierre)
   const faseAntes = useRef(estado?.fase);
@@ -179,7 +218,7 @@ function Mesa({ codigo }: { codigo: string }) {
     <div className="sala" style={{ "--luz": luz } as React.CSSProperties}>
       <Barra codigo={codigo} estado={estado} soyAnfitrion={soyAnfitrion} />
       {/* al terminar las cartas todos siguen conectados y viéndose, hasta que el guía sale */}
-      <div className="cuerpo">
+      <div className={`cuerpo ${solo ? "un-dispositivo" : ""}`}>
         <div className="mesa">
           {estado.fase === "fin" ? (
             <Fin estado={estado} soyAnfitrion={soyAnfitrion} />
@@ -189,7 +228,7 @@ function Mesa({ codigo }: { codigo: string }) {
             <Juego estado={estado} miId={miId} soyAnfitrion={soyAnfitrion} />
           )}
         </div>
-        <Videos estado={estado} miId={miId} />
+        {!solo && <Videos estado={estado} miId={miId} />}
       </div>
     </div>
   );
@@ -197,6 +236,8 @@ function Mesa({ codigo }: { codigo: string }) {
 
 function Barra({ codigo, estado, soyAnfitrion }: { codigo: string; estado: Estado; soyAnfitrion: boolean }) {
   const { conexion } = useSala();
+  const solo = useContext(UnDispositivo);
+  const invitar = soyAnfitrion && !solo && estado.fase !== "fin" && estado.fase !== "espera";
   return (
     <header className="barra">
       <span className="marca">
@@ -211,17 +252,17 @@ function Barra({ codigo, estado, soyAnfitrion }: { codigo: string; estado: Estad
       )}
       <span className="espacio" />
       {conexion !== "conectado" && <span className="estado-red">Reconectando…</span>}
-      {soyAnfitrion && estado.fase !== "fin" && estado.fase !== "espera" && (
+      {invitar && (
         <span className="solo-escritorio">
           <Invitar codigo={codigo} chico />
         </span>
       )}
-      {soyAnfitrion && estado.fase !== "fin" && estado.fase !== "espera" && (
+      {invitar && (
         <span className="solo-celular">
           <Compartir codigo={codigo} />
         </span>
       )}
-      <span className="codigo">{codigo}</span>
+      {!solo && <span className="codigo">{codigo}</span>}
       <Link className="btn chico" href="/esencia">Salir</Link>
     </header>
   );
@@ -270,11 +311,112 @@ function Invitar({ codigo, chico }: { codigo: string; chico?: boolean }) {
 
 /* ---------------- espera ---------------- */
 
+/** Un solo dispositivo: antes de empezar se anotan las personas y se eligen las rondas */
+function EsperaLocal({ estado }: { estado: Estado }) {
+  const enviar = useSala((s) => s.enviar);
+  const { email: emailSentir } = useUser(); // para el contador de juegos realizados
+  const faltan = estado.jugadores.length < 2;
+  return (
+    <div className="lobby">
+      <div className="etapa-titulo">
+        <span className="eyebrow">En un solo dispositivo</span>
+        <h2>¿Quiénes juegan?</h2>
+        <p>{estado.jugadores.length} de {MAX_JUGADORES_LOCAL} personas en la mesa</p>
+      </div>
+      <Personas estado={estado} />
+      <RondasSelector estado={estado} />
+      <button className="btn primario" disabled={faltan} onClick={() => { enviar({ a: "empezar" }); registrarEsencia("juego", emailSentir); }}>
+        {faltan ? "Anotá al menos 2 personas" : "Empezar el juego"}
+      </button>
+      <p className="frase" style={{ margin: 0 }}>«{FRASE}»</p>
+    </div>
+  );
+}
+
+/** Un solo dispositivo: lista de personas para sumar, cambiar el nombre o sacar (antes o durante la partida) */
+function Personas({ estado }: { estado: Estado }) {
+  const { sumar, renombrar, quitar } = useSala();
+  const [nuevo, setNuevo] = useState("");
+  const [editando, setEditando] = useState<Jugador | null>(null);
+  const [aSacar, setASacar] = useState<Jugador | null>(null);
+  const [valor, setValor] = useState("");
+  const limpiar = (t: string) => t.replace(/\s+/g, " ").trim().slice(0, MAX_NOMBRE);
+  // dos personas con el mismo nombre no se distinguirían en la pantalla
+  const repetido = (n: string, salvo?: string) => estado.jugadores.some((j) => j.id !== salvo && j.nombre.toLowerCase() === n.toLowerCase());
+  const llena = estado.jugadores.length >= MAX_JUGADORES_LOCAL;
+  const n = limpiar(nuevo);
+  const v = limpiar(valor);
+  const guardar = () => {
+    if (!editando || !v || repetido(v, editando.id)) return;
+    renombrar(editando.id, v);
+    setEditando(null);
+  };
+  return (
+    <div className="personas">
+      <p className="muted small" style={{ margin: 0 }}>
+        Anotalas en el orden en que están sentadas, siguiendo hacia la derecha: así funcionan los regalos a la derecha y a la izquierda.
+      </p>
+      <ol>
+        {estado.jugadores.map((j) => (
+          <li key={j.id}>
+            <button type="button" className="mi-nombre" title="Cambiar el nombre" onClick={() => { setValor(j.nombre); setEditando(j); }}>
+              {j.nombre} <span aria-hidden>✎</span>
+            </button>
+            {estado.jugadores.length > (estado.fase === "espera" ? 1 : 2) && (
+              <button type="button" className="sacar" aria-label={`Sacar a ${j.nombre}`} onClick={() => (estado.fase === "espera" ? quitar(j.id) : setASacar(j))}>
+                ✕
+              </button>
+            )}
+          </li>
+        ))}
+      </ol>
+      {llena ? (
+        <p className="muted small" style={{ margin: 0 }}>La mesa está completa.</p>
+      ) : (
+        <form
+          className="sumar"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!n || repetido(n)) return;
+            sumar(n);
+            setNuevo("");
+          }}
+        >
+          <input className="texto" value={nuevo} onChange={(e) => setNuevo(e.target.value)} placeholder="Nombre" maxLength={MAX_NOMBRE} aria-label="Nombre de la persona" />
+          <button className="btn" disabled={!n || repetido(n)}>Sumar</button>
+        </form>
+      )}
+      {n && repetido(n) && <p className="small" style={{ margin: 0, color: "var(--luz)" }}>Ya hay alguien con ese nombre. Agregale algo para distinguirlos.</p>}
+      {editando && (
+        <Confirmar titulo="Cambiar el nombre" aceptar="Guardar" onAceptar={guardar} onCancelar={() => setEditando(null)}>
+          {v && repetido(v, editando.id) ? "Ya hay alguien con ese nombre." : "Escribí cómo querés que aparezca en la mesa."}
+          <input
+            className="texto"
+            style={{ display: "block", width: "100%", marginTop: 12 }}
+            value={valor}
+            maxLength={MAX_NOMBRE}
+            onChange={(e) => setValor(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); guardar(); } }}
+            aria-label="Nombre"
+          />
+        </Confirmar>
+      )}
+      {aSacar && (
+        <Confirmar titulo="Sacar de la mesa" aceptar="Aceptar" onAceptar={() => { quitar(aSacar.id); setASacar(null); }} onCancelar={() => setASacar(null)}>
+          ¿Confirmás que <b>{aSacar.nombre}</b> deja de jugar?<br />
+          La partida sigue con los demás.
+        </Confirmar>
+      )}
+    </div>
+  );
+}
+
 function Espera({ codigo, estado, soyAnfitrion }: { codigo: string; estado: Estado; soyAnfitrion: boolean }) {
   const enviar = useSala((s) => s.enviar);
   const miId = useSala((s) => s.miId);
   const anfitrion = estado.jugadores.find((j) => j.anfitrion);
   const { email: emailSentir } = useUser(); // para el contador de juegos realizados
+  if (useContext(UnDispositivo)) return <EsperaLocal estado={estado} />;
   return (
     <div className="lobby">
       <div className="etapa-titulo">
@@ -335,12 +477,14 @@ const ESPERA_LISTO = 15;
 
 function Juego({ estado, miId, soyAnfitrion }: { estado: Estado; miId: string; soyAnfitrion: boolean }) {
   const enviar = useSala((s) => s.enviar);
+  // en un solo dispositivo nadie es "vos": siempre se nombra a la persona
+  const solo = useContext(UnDispositivo);
   const cierre = estado.fase === "cierre";
   const carta = estado.cartaId ? CARTAS.find((c) => c.id === estado.cartaId) : null;
   const textoCierre = estado.cierre !== null ? CIERRES[estado.cierre] : null;
   const hayCarta = !!carta || !!textoCierre;
   const quien = estado.jugadores.find((j) => j.id === estado.turno);
-  const esMiTurno = estado.turno === miId;
+  const esMiTurno = !solo && estado.turno === miId;
   const guia = estado.modo === "facilitador";
   const etapa = ETAPAS[estado.etapa];
   const nombreDe = (id: string | null) => estado.jugadores.find((j) => j.id === id)?.nombre;
@@ -384,7 +528,7 @@ function Juego({ estado, miId, soyAnfitrion }: { estado: Estado; miId: string; s
         visible={hayCarta}
         tipo={carta ? `${TIPOS[carta.tipo].signo}  ${TIPOS[carta.tipo].nombre}` : textoCierre ? "Cierre" : ""}
         etiqueta={carta ? etapa.nombre : ""}
-        texto={carta?.texto ?? textoCierre ?? ""}
+        texto={(solo && carta && TEXTO_EN_PERSONA[carta.id]) || (carta?.texto ?? textoCierre ?? "")}
         cinta={comodin ? TEXTO_COMODIN[comodin] : ""}
       />
 
@@ -394,7 +538,7 @@ function Juego({ estado, miId, soyAnfitrion }: { estado: Estado; miId: string; s
         ) : eligiendo ? (
           <div className="regalar">
             <span className="comodin-aviso">
-              {esMiTurno ? "★ ¿A quién le regalás esta pregunta?" : `★ ${quien?.nombre ?? "Quien tiene el turno"} está eligiendo a quién regalarle la pregunta…`}
+              {solo ? `★ ${quien?.nombre ?? "Quien tiene el turno"}, ¿a quién le regalás esta pregunta?` : esMiTurno ? "★ ¿A quién le regalás esta pregunta?" : `★ ${quien?.nombre ?? "Quien tiene el turno"} está eligiendo a quién regalarle la pregunta…`}
             </span>
             {puedoRegalar && (
               <div className="fila">
@@ -402,7 +546,7 @@ function Juego({ estado, miId, soyAnfitrion }: { estado: Estado; miId: string; s
                   .filter((j) => j.id !== estado.turno)
                   .map((j) => (
                     <button key={j.id} className="btn chico" onClick={() => enviar({ a: "regalar", id: j.id })}>
-                      {j.id === miId ? `${j.nombre} (vos)` : j.nombre}
+                      {!solo && j.id === miId ? `${j.nombre} (vos)` : j.nombre}
                     </button>
                   ))}
               </div>
@@ -410,7 +554,7 @@ function Juego({ estado, miId, soyAnfitrion }: { estado: Estado; miId: string; s
           </div>
         ) : responde && comodin ? (
           <span className="comodin-aviso">
-            ★ {responde.id === miId ? <>Regalo de {nombreDe(estado.turno)}: <b>respondés vos</b></> : <>Regalo de {nombreDe(estado.turno)} para <b>{responde.nombre}</b></>}
+            ★ {!solo && responde.id === miId ? <>Regalo de {nombreDe(estado.turno)}: <b>respondés vos</b></> : <>Regalo de {nombreDe(estado.turno)} para <b>{responde.nombre}</b></>}
           </span>
         ) : estado.paso && quien ? (
           <span className="paso-aviso">{quien.id === miId ? "Elegiste pasar esta carta." : `${quien.nombre} prefiere pasar esta carta. Está bien.`}</span>
@@ -507,6 +651,9 @@ function ModoSelector({ estado }: { estado: Estado }) {
   );
 }
 
+const COLUMNAS = [4, 6];
+const COLUMNAS_LOCAL = [4, 8, 12];
+
 /** Duración aproximada medida en partidas reales (en minutos), según rondas por etapa y cantidad de jugadores */
 const DURACION: Record<number, { cuatro: number; seis: number }> = {
   3: { cuatro: 80, seis: 120 },
@@ -519,12 +666,17 @@ const horas = (min: number) => {
   return h ? `${h} h${m ? ` ${m} min` : ""}` : `${m} min`;
 };
 
-/** Texto con la duración aproximada para esta mesa (interpola entre 4 y 6 jugadores) */
-function duracionTexto(vueltas: number, jugadores: number) {
+/** Minutos aproximados: medidos con 4 y 6 personas; para otra cantidad se calcula en proporción */
+function minutosPara(vueltas: number, n: number) {
   const d = DURACION[vueltas];
-  if (!d) return "";
+  return Math.round((d.cuatro + ((d.seis - d.cuatro) * (n - 4)) / 2) / 5) * 5;
+}
+
+/** Texto con la duración aproximada para esta mesa */
+function duracionTexto(vueltas: number, jugadores: number) {
+  if (!DURACION[vueltas]) return "";
   const n = Math.max(2, jugadores);
-  const min = Math.round((d.cuatro + ((d.seis - d.cuatro) * (n - 4)) / 2) / 5) * 5;
+  const min = minutosPara(vueltas, n);
   return `con ${n} personas, unos ${horas(min)} aprox.`;
 }
 
@@ -532,6 +684,7 @@ function duracionTexto(vueltas: number, jugadores: number) {
 function RondasSelector({ estado }: { estado: Estado }) {
   const enviar = useSala((s) => s.enviar);
   const actual = vueltasDe(estado);
+  const columnas = useContext(UnDispositivo) ? COLUMNAS_LOCAL : COLUMNAS;
   return (
     <div className="rondas">
       <div className="modo-selector" role="group" aria-label="Rondas por etapa">
@@ -543,14 +696,13 @@ function RondasSelector({ estado }: { estado: Estado }) {
       </div>
       <table className="duraciones">
         <thead>
-          <tr><th>Duración aprox.</th><th>4 personas</th><th>6 personas</th></tr>
+          <tr><th>Duración aprox.</th>{columnas.map((c) => <th key={c}>{c} personas</th>)}</tr>
         </thead>
         <tbody>
           {OPCIONES_VUELTAS.map((n) => (
             <tr key={n} className={actual === n ? "activo" : ""}>
               <td>{n} rondas</td>
-              <td>{horas(DURACION[n].cuatro)}</td>
-              <td>{horas(DURACION[n].seis)}</td>
+              {columnas.map((c) => <td key={c}>{horas(minutosPara(n, c))}</td>)}
             </tr>
           ))}
         </tbody>
@@ -563,6 +715,7 @@ function RondasSelector({ estado }: { estado: Estado }) {
 function Control({ estado }: { estado: Estado }) {
   const enviar = useSala((s) => s.enviar);
   const guia = estado.modo === "facilitador";
+  const solo = useContext(UnDispositivo);
   const [confirmarFin, setConfirmarFin] = useState(false);
   return (
     <div className="control">
@@ -577,8 +730,12 @@ function Control({ estado }: { estado: Estado }) {
           Toda la mesa pasa a la pantalla final.
         </Confirmar>
       )}
-      <div className="titulo">¿Cómo seguimos jugando?</div>
-      <ModoSelector estado={estado} />
+      {!solo && (
+        <>
+          <div className="titulo">¿Cómo seguimos jugando?</div>
+          <ModoSelector estado={estado} />
+        </>
+      )}
       {guia && estado.fase === "juego" && (
         <p className="muted small" style={{ textAlign: "center", margin: 0 }}>
           {estado.vuelta > vueltasDe(estado)
@@ -612,6 +769,12 @@ function Control({ estado }: { estado: Estado }) {
         <button className={`btn chico ${estado.fase === "cierre" ? "activo" : ""}`} onClick={() => enviar({ a: "cierre" })}>Cierre</button>
         <button className="btn chico" onClick={() => setConfirmarFin(true)}>Terminar</button>
       </div>
+      {solo && (
+        <details className="personas-partida">
+          <summary>Sumar, sacar o cambiar nombres</summary>
+          <Personas estado={estado} />
+        </details>
+      )}
     </div>
   );
 }
@@ -816,6 +979,7 @@ function Video({ stream, espejo, silencio }: { stream: MediaStream; espejo?: boo
 function Fin({ estado, soyAnfitrion }: { estado: Estado; soyAnfitrion: boolean }) {
   const enviar = useSala((s) => s.enviar);
   const guia = estado.jugadores.find((j) => j.anfitrion);
+  const solo = useContext(UnDispositivo);
   return (
     <div className="lobby fin" style={{ paddingTop: 24 }}>
       <span className="chispa" style={{ justifySelf: "center", width: 22, height: 22 }} />
@@ -824,9 +988,11 @@ function Fin({ estado, soyAnfitrion }: { estado: Estado; soyAnfitrion: boolean }
       <p className="muted">Lo que se compartió en esta mesa, queda en esta mesa.</p>
       {soyAnfitrion ? (
         <>
-          <p className="muted small" style={{ margin: 0 }}>
-            Siguen conectados: pueden despedirse con calma. La mesa se cierra cuando tocás «Salir».
-          </p>
+          {!solo && (
+            <p className="muted small" style={{ margin: 0 }}>
+              Siguen conectados: pueden despedirse con calma. La mesa se cierra cuando tocás «Salir».
+            </p>
+          )}
           <div className="fila">
             <button className="btn primario" onClick={() => enviar({ a: "reiniciar" })}>Jugar de nuevo</button>
           </div>

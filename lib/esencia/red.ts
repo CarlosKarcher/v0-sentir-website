@@ -23,6 +23,10 @@ interface Sala {
   expulsar: (id: string) => void;
   /** pone una cámara nueva en plena mesa (por ejemplo, después de «Reintentar» cuando no había cámara) */
   cambiarCamara: (s: MediaStream) => void;
+  // solo en un solo dispositivo (mesa-local.ts): la lista de personas se arma a mano
+  sumar: (nombre: string) => void;
+  renombrar: (id: string, nombre: string) => void;
+  quitar: (id: string) => void;
 }
 
 export const useSala = create<Sala>(() => ({
@@ -34,6 +38,9 @@ export const useSala = create<Sala>(() => ({
   enviar: () => {},
   expulsar: () => {},
   cambiarCamara: () => {},
+  sumar: () => {},
+  renombrar: () => {},
+  quitar: () => {},
 }));
 
 const TURN_USER = process.env.NEXT_PUBLIC_TURN_USER;

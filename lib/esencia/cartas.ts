@@ -334,5 +334,13 @@ export const FRASE = "Cuando nos animamos a mostrarnos, aparece lo esencial.";
 
 export const MAX_JUGADORES = 6;
 
+/** En un solo dispositivo no hay cámaras: pueden ser más (12 personas × 4 rondas = las 48 cartas de una etapa) */
+export const MAX_JUGADORES_LOCAL = 12;
+
+/** Cartas que hablan de la cámara: en un solo dispositivo, con todos en el mismo lugar, dicen otra cosa */
+export const TEXTO_EN_PERSONA: Record<string, string> = {
+  "0-43": "Elegí algo de este lugar que te guste y contá por qué.",
+};
+
 /** Botón "Paso": desactivado por ahora a pedido de Carlos. Poner en true para volver a habilitarlo. */
 export const PERMITIR_PASO = false;

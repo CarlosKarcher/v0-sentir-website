@@ -357,9 +357,9 @@ function aplicarAccion(e: Estado, quien: string, ac: Accion): Estado {
   return e;
 }
 
-export function sumarJugador(e: Estado, j: Jugador): Estado | null {
+export function sumarJugador(e: Estado, j: Jugador, max = MAX_JUGADORES): Estado | null {
   if (e.jugadores.some((x) => x.id === j.id)) return e;
-  if (e.jugadores.length >= MAX_JUGADORES) return null;
+  if (e.jugadores.length >= max) return null;
   return { ...e, jugadores: [...e.jugadores, j] };
 }
 

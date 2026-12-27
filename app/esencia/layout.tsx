@@ -11,7 +11,7 @@ const firma = Pinyon_Script({ subsets: ["latin"], variable: "--f-firma", weight:
 
 export const metadata: Metadata = {
   title: "Nuestra Esencia · Sentir",
-  description: "Un juego de encuentro para descubrir nuestra esencia. De 2 a 6 personas, a distancia, con video.",
+  description: "Un juego de encuentro para descubrir nuestra esencia. A distancia, con video, o todos juntos en un solo dispositivo.",
 }
 
 export const viewport: Viewport = { themeColor: "#17120f", width: "device-width", initialScale: 1, viewportFit: "cover" }

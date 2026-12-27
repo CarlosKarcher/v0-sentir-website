@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ETAPAS, FRASE, MAX_JUGADORES, PERMITIR_PASO } from "@/lib/esencia/cartas";
+import { ETAPAS, FRASE, MAX_JUGADORES, MAX_JUGADORES_LOCAL, PERMITIR_PASO } from "@/lib/esencia/cartas";
 import type { Modo } from "@/lib/esencia/juego";
 import { guardarAnfitrion, leerNombre, guardarNombre, nuevoCodigo } from "@/lib/esencia/local";
 import { useUser } from "@/lib/user-context";
@@ -15,6 +15,7 @@ export default function Inicio() {
   const { nombre: nombreSentir, email, esAdmin } = useUser();
   const [nombre, setNombre] = useState("");
   const [modo, setModo] = useState<Modo>("facilitador");
+  const [unDispositivo, setUnDispositivo] = useState(false);
   // contador: solo para administradores de Sentir (la base no se lo devuelve a nadie más)
   const [contadores, setContadores] = useState<ContadoresEsencia | null>(null);
 
@@ -33,7 +34,8 @@ export default function Inicio() {
     if (!n) return;
     guardarNombre(n);
     const c = nuevoCodigo();
-    guardarAnfitrion(c, { nombre: n, modo });
+    // en un solo dispositivo se juega siempre con guía
+    guardarAnfitrion(c, unDispositivo ? { nombre: n, modo: "facilitador", unDispositivo } : { nombre: n, modo });
     registrarEsencia("mesa", email); // contador: una mesa abierta
     router.push(`/esencia/sala/${c}`);
   };
@@ -51,7 +53,7 @@ export default function Inicio() {
           </span>
         )}
         <span className="muted small" style={nombreSentir ? { justifySelf: "end" } : undefined}>
-          2 a {MAX_JUGADORES} personas · a distancia
+          A distancia o en un solo dispositivo
         </span>
       </header>
 
@@ -68,7 +70,25 @@ export default function Inicio() {
       <div className="tarjetas" style={{ maxWidth: 560, marginInline: "auto" }}>
         <form className="panel" onSubmit={crear}>
           <h2>Abrir una mesa</h2>
-          {nombreSentir ? (
+          <div className="campo">
+            <span>¿Dónde juegan?</span>
+            <div className="opciones">
+              <button type="button" aria-pressed={!unDispositivo} className={`opcion ${unDispositivo ? "" : "activo"}`} onClick={() => setUnDispositivo(false)}>
+                <b>A distancia</b>
+                <span>Cada uno desde su dispositivo, con cámara. De 2 a {MAX_JUGADORES} personas.</span>
+              </button>
+              <button type="button" aria-pressed={unDispositivo} className={`opcion ${unDispositivo ? "activo" : ""}`} onClick={() => setUnDispositivo(true)}>
+                <b>En un solo dispositivo</b>
+                <span>Todos juntos, con un solo equipo en el medio. De 2 a {MAX_JUGADORES_LOCAL} personas.</span>
+              </button>
+            </div>
+          </div>
+          {nombreSentir && unDispositivo ? (
+            <p style={{ margin: 0 }}>
+              Vas a ser <b>el guía del juego</b>: el dispositivo queda en el medio y lo manejás vos. En el próximo paso anotás los
+              nombres de quienes juegan. ¡Disfrutalo!
+            </p>
+          ) : nombreSentir ? (
             <p style={{ margin: 0 }}>
               Si abrís una mesa, vas a ser{" "}
               <b>el guía del juego</b>, y podés elegir iniciar el juego <b>«Con guía»</b> o <b>«Por turnos»</b>. Luego invitás
@@ -80,7 +100,7 @@ export default function Inicio() {
               <input className="texto" value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="¿Cómo te llamás?" maxLength={30} />
             </label>
           )}
-          <div className="campo">
+          {!unDispositivo && <div className="campo">
             <span>¿Cómo quieren jugar?</span>
             <div className="opciones">
               <button type="button" className={`opcion ${modo === "facilitador" ? "activo" : ""}`} onClick={() => setModo("facilitador")}>
@@ -92,7 +112,7 @@ export default function Inicio() {
                 <span>Cada persona saca su carta cuando le toca. El juego avanza solo.</span>
               </button>
             </div>
-          </div>
+          </div>}
           <button className="btn primario ancho" disabled={!nombre.trim()}>
             Abrir la mesa
           </button>

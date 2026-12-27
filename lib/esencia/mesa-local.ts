@@ -26,8 +26,23 @@ export function abrirMesaLocal(codigo: string, nombre: string): () => void {
     conexion: "conectado",
     detalle: undefined,
     enviar: (ac) => {
-      const n = aplicar(estado, guia(), ac);
-      if (n !== estado) mostrar(n);
+      // con una carta en la mesa, sacar la siguiente (o cambiar de etapa) pasa sola a la persona de la derecha
+      const hayCarta = estado.cartaId !== null || estado.cierre !== null;
+      const avanza = hayCarta && (ac.a === "sacar" || ac.a === "etapa" || ac.a === "cierre");
+      let n = aplicar(avanza ? aplicar(estado, guia(), { a: "listo" }) : estado, guia(), ac);
+      if (n === estado) return;
+      if (avanza && ac.a === "sacar") {
+        // "Volver atrás" deshace las dos cosas juntas: vuelve a la carta y a la persona de antes
+        const { anterior: _, ...foto } = estado;
+        n = { ...n, anterior: foto };
+      }
+      mostrar(n);
+    },
+    empezarCon: (id) => {
+      // la ronda arranca en la persona sorteada: se gira la lista, así cada uno conserva sus vecinos
+      const i = Math.max(0, estado.jugadores.findIndex((j) => j.id === id));
+      const jugadores = [...estado.jugadores.slice(i), ...estado.jugadores.slice(0, i)];
+      mostrar(aplicar({ ...estado, jugadores }, guia(), { a: "empezar" }));
     },
     sumar: (n) => {
       const e = sumarJugador(estado, { id: nuevoId(), nombre: n, anfitrion: false }, MAX_JUGADORES_LOCAL);
@@ -45,5 +60,5 @@ export function abrirMesaLocal(codigo: string, nombre: string): () => void {
   mostrar(estado);
 
   return () =>
-    useSala.setState({ estado: null, miId: null, conexion: "conectando", enviar: () => {}, sumar: () => {}, renombrar: () => {}, quitar: () => {} });
+    useSala.setState({ estado: null, miId: null, conexion: "conectando", enviar: () => {}, sumar: () => {}, renombrar: () => {}, quitar: () => {}, empezarCon: () => {} });
 }

@@ -7,7 +7,7 @@ import { useUser } from "@/lib/user-context";
 import { BotonTutorial } from "./Tutorial";
 import { registrarEsencia } from "@/lib/esencia/contador";
 import { CARTAS, CIERRES, ETAPAS, FRASE, MAX_JUGADORES, MAX_JUGADORES_LOCAL, PERMITIR_PASO, TEXTO_EN_PERSONA, TIPOS } from "@/lib/esencia/cartas";
-import { DORSO_INICIAL, MAX_NOMBRE, OPCIONES_VUELTAS, puedeVolver, vueltasDe, type Comodin, type Estado, type Jugador } from "@/lib/esencia/juego";
+import { alAzar, DORSO_INICIAL, MAX_NOMBRE, OPCIONES_VUELTAS, puedeVolver, vecino, vueltasDe, type Comodin, type Estado, type Jugador } from "@/lib/esencia/juego";
 import { guardarNombre, leerAnfitrion, leerNombre } from "@/lib/esencia/local";
 import { abrirMesaLocal } from "@/lib/esencia/mesa-local";
 import { conectar, useSala } from "@/lib/esencia/red";
@@ -313,7 +313,8 @@ function Invitar({ codigo, chico }: { codigo: string; chico?: boolean }) {
 
 /** Un solo dispositivo: antes de empezar se anotan las personas y se eligen las rondas */
 function EsperaLocal({ estado }: { estado: Estado }) {
-  const enviar = useSala((s) => s.enviar);
+  const empezarCon = useSala((s) => s.empezarCon);
+  const [sorteado, setSorteado] = useState<Jugador | null>(null);
   const { email: emailSentir } = useUser(); // para el contador de juegos realizados
   const faltan = estado.jugadores.length < 2;
   return (
@@ -325,11 +326,31 @@ function EsperaLocal({ estado }: { estado: Estado }) {
       </div>
       <Personas estado={estado} />
       <RondasSelector estado={estado} />
-      <button className="btn primario" disabled={faltan} onClick={() => { enviar({ a: "empezar" }); registrarEsencia("juego", emailSentir); }}>
+      <button className="btn primario" disabled={faltan} onClick={() => setSorteado(estado.jugadores[alAzar(estado.jugadores.length)])}>
         {faltan ? "Anotá al menos 2 personas" : "Empezar el juego"}
       </button>
+      {sorteado && (
+        <Sorteo jugadores={estado.jugadores} sorteado={sorteado} onEmpezar={() => { empezarCon(sorteado.id); registrarEsencia("juego", emailSentir); }} />
+      )}
       <p className="frase" style={{ margin: 0 }}>«{FRASE}»</p>
     </div>
+  );
+}
+
+/** El juego decide al azar quién empieza: pasan los nombres unos segundos y avisa quién salió */
+function Sorteo({ jugadores, sorteado, onEmpezar }: { jugadores: Jugador[]; sorteado: Jugador; onEmpezar: () => void }) {
+  const [paso, setPaso] = useState(0);
+  const listo = paso >= 18;
+  useEffect(() => {
+    if (listo) return;
+    const t = setTimeout(() => setPaso((p) => p + 1), 60 + paso * 9); // cada vez más despacio
+    return () => clearTimeout(t);
+  }, [paso, listo]);
+  return (
+    <Confirmar titulo={listo ? "El juego decidió quién empieza" : "¿Quién empieza?"} aceptar={listo ? "Comenzar" : "Sorteando…"} espera={!listo} onAceptar={onEmpezar}>
+      <span className={`sorteado ${listo ? "listo" : ""}`} aria-live="polite">{listo ? sorteado.nombre : jugadores[paso % jugadores.length].nombre}</span>
+      {listo ? "Salió al azar. Después sigue la persona de su derecha, y así toda la ronda." : "El juego lo está eligiendo al azar…"}
+    </Confirmar>
   );
 }
 
@@ -576,7 +597,9 @@ function Juego({ estado, miId, soyAnfitrion }: { estado: Estado; miId: string; s
         {guia ? (
           <>
             {soyAnfitrion && (
-              <button className="btn primario" onClick={() => enviar({ a: "sacar" })}>{hayCarta ? "Otra carta" : "Sacar carta"}</button>
+              <button className="btn primario" onClick={() => enviar({ a: "sacar" })}>
+                {!hayCarta ? "Sacar carta" : solo ? `Carta para ${nombreDe(vecino(estado, estado.turno, 1)) ?? "quien sigue"}` : "Otra carta"}
+              </button>
             )}
             {soyAnfitrion && hayCarta && <button className="btn" onClick={() => enviar({ a: "listo" })}>Guardar la carta</button>}
             {PERMITIR_PASO && esMiTurno && hayCarta && !estado.paso && <button className="btn" onClick={() => enviar({ a: "paso" })}>Paso</button>}
@@ -942,9 +965,9 @@ function MiNombre({ nombre, className, sufijo = "" }: { nombre: string; classNam
 }
 
 /** Cartel propio del juego para confirmar una acción (en lugar del aviso gris del navegador) */
-function Confirmar({ titulo, aceptar, onAceptar, onCancelar, children }: { titulo: string; aceptar: string; onAceptar: () => void; onCancelar: () => void; children: React.ReactNode }) {
+function Confirmar({ titulo, aceptar, onAceptar, onCancelar, espera, children }: { titulo: string; aceptar: string; onAceptar: () => void; onCancelar?: () => void; espera?: boolean; children: React.ReactNode }) {
   useEffect(() => {
-    const tecla = (e: KeyboardEvent) => e.key === "Escape" && onCancelar();
+    const tecla = (e: KeyboardEvent) => e.key === "Escape" && onCancelar?.();
     window.addEventListener("keydown", tecla);
     return () => window.removeEventListener("keydown", tecla);
   }, [onCancelar]);
@@ -956,9 +979,9 @@ function Confirmar({ titulo, aceptar, onAceptar, onCancelar, children }: { titul
         <span className="chispa" />
         <h3>{titulo}</h3>
         <p>{children}</p>
-        <div className="acciones">
-          <button className="btn" onClick={onCancelar}>Cancelar</button>
-          <button className="btn primario" onClick={onAceptar} autoFocus>{aceptar}</button>
+        <div className={`acciones ${onCancelar ? "" : "una"}`}>
+          {onCancelar && <button className="btn" onClick={onCancelar}>Cancelar</button>}
+          <button className="btn primario" onClick={onAceptar} disabled={espera} autoFocus>{aceptar}</button>
         </div>
       </div>
     </div>

@@ -74,7 +74,7 @@ export const CANT_DORSOS = 5;
 export const DORSO_INICIAL = 3;
 
 /** número al azar en [0, n) usando el generador criptográfico del navegador */
-const alAzar = (n: number) => crypto.getRandomValues(new Uint32Array(1))[0] % n;
+export const alAzar = (n: number) => crypto.getRandomValues(new Uint32Array(1))[0] % n;
 const azar = <T,>(xs: T[]): T => xs[alAzar(xs.length)];
 
 /** Mezcla (Fisher–Yates) */

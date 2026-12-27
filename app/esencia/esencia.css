@@ -319,3 +319,8 @@
 .esencia .personas-partida { text-align: center; }
 .esencia .personas-partida summary { cursor: pointer; color: var(--muted); font-size: 0.88rem; padding: 8px; }
 @media (min-width: 861px) { .esencia .un-dispositivo .carta-lugar { width: min(420px, 100%); } }
+.esencia .un-dispositivo .acciones .btn.primario { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 640px) { .esencia .un-dispositivo .acciones { flex-wrap: wrap; } .esencia .un-dispositivo .acciones .btn.primario { flex: 1 0 100%; } }
+.esencia .confirmar .acciones.una { grid-template-columns: 1fr; }
+.esencia .confirmar .sorteado { display: block; margin: 6px 0 16px; font-family: var(--f-serif), serif; font-size: 2.2rem; line-height: 1.2; color: var(--muted); overflow-wrap: anywhere; }
+.esencia .confirmar .sorteado.listo { color: var(--luz); font-size: 2.6rem; }

@@ -27,6 +27,8 @@ interface Sala {
   sumar: (nombre: string) => void;
   renombrar: (id: string, nombre: string) => void;
   quitar: (id: string) => void;
+  /** empieza el juego con la persona sorteada */
+  empezarCon: (id: string) => void;
 }
 
 export const useSala = create<Sala>(() => ({
@@ -41,6 +43,7 @@ export const useSala = create<Sala>(() => ({
   sumar: () => {},
   renombrar: () => {},
   quitar: () => {},
+  empezarCon: () => {},
 }));
 
 const TURN_USER = process.env.NEXT_PUBLIC_TURN_USER;

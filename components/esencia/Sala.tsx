@@ -358,6 +358,7 @@ function Sorteo({ jugadores, sorteado, onEmpezar }: { jugadores: Jugador[]; sort
 function Personas({ estado }: { estado: Estado }) {
   const { sumar, renombrar, quitar } = useSala();
   const [nuevo, setNuevo] = useState("");
+  const campoNuevo = useRef<HTMLInputElement>(null);
   const [editando, setEditando] = useState<Jugador | null>(null);
   const [aSacar, setASacar] = useState<Jugador | null>(null);
   const [valor, setValor] = useState("");
@@ -401,9 +402,10 @@ function Personas({ estado }: { estado: Estado }) {
             if (!n || repetido(n)) return;
             sumar(n);
             setNuevo("");
+            campoNuevo.current?.focus(); // listo para anotar a la siguiente persona
           }}
         >
-          <input className="texto" value={nuevo} onChange={(e) => setNuevo(e.target.value)} placeholder="Nombre" maxLength={MAX_NOMBRE} aria-label="Nombre de la persona" />
+          <input ref={campoNuevo} className="texto" value={nuevo} onChange={(e) => setNuevo(e.target.value)} placeholder="Nombre" maxLength={MAX_NOMBRE} aria-label="Nombre de la persona" />
           <button className="btn" disabled={!n || repetido(n)}>Sumar</button>
         </form>
       )}

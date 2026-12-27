@@ -11,6 +11,7 @@ import { alAzar, DORSO_INICIAL, MAX_NOMBRE, OPCIONES_VUELTAS, puedeVolver, vecin
 import { guardarNombre, leerAnfitrion, leerNombre } from "@/lib/esencia/local";
 import { abrirMesaLocal } from "@/lib/esencia/mesa-local";
 import { conectar, useSala } from "@/lib/esencia/red";
+import { callar, guardarVoz, habilitarVoz, hayVoz, leer, vozPrendida } from "@/lib/esencia/voz";
 import { DORSOS } from "./Dorsos";
 
 
@@ -43,6 +44,15 @@ function SalaUnDispositivo({ codigo, nombre }: { codigo: string; nombre: string 
       vivo = false;
       document.removeEventListener("visibilitychange", pedir);
       traba?.release().catch(() => {});
+    };
+  }, []);
+
+  // la voz se habilita con el primer toque (lo piden iPhone y iPad) y se corta al salir
+  useEffect(() => {
+    window.addEventListener("click", habilitarVoz, { once: true });
+    return () => {
+      window.removeEventListener("click", habilitarVoz);
+      callar();
     };
   }, []);
 
@@ -326,6 +336,7 @@ function EsperaLocal({ estado }: { estado: Estado }) {
       </div>
       <Personas estado={estado} />
       <RondasSelector estado={estado} />
+      <QuienLee />
       <button className="btn primario" disabled={faltan} onClick={() => setSorteado(estado.jugadores[alAzar(estado.jugadores.length)])}>
         {faltan ? "Anotá al menos 2 personas" : "Empezar el juego"}
       </button>
@@ -333,6 +344,48 @@ function EsperaLocal({ estado }: { estado: Estado }) {
         <Sorteo jugadores={estado.jugadores} sorteado={sorteado} onEmpezar={() => { empezarCon(sorteado.id); registrarEsencia("juego", emailSentir); }} />
       )}
       <p className="frase" style={{ margin: 0 }}>«{FRASE}»</p>
+    </div>
+  );
+}
+
+/** Antes de empezar: las cartas las lee el dispositivo en voz alta, o las leen los participantes */
+function QuienLee() {
+  const [prendida, setPrendida] = useState(vozPrendida);
+  if (!hayVoz()) return null;
+  const elegir = (si: boolean) => { setPrendida(si); guardarVoz(si); };
+  return (
+    <div className="rondas">
+      <span className="muted small">¿Quién lee las cartas?</span>
+      <div className="modo-selector" role="group" aria-label="Quién lee las cartas">
+        <button className={prendida ? "activo" : ""} aria-pressed={prendida} onClick={() => elegir(true)}>El dispositivo</button>
+        <button className={prendida ? "" : "activo"} aria-pressed={!prendida} onClick={() => elegir(false)}>Los participantes</button>
+      </div>
+    </div>
+  );
+}
+
+/** Durante la partida: lee cada carta al darse vuelta. Se puede escuchar de nuevo, apagar o volver a prender. */
+function Lector({ rev, texto }: { rev: number; texto: string | null }) {
+  const [prendida, setPrendida] = useState(vozPrendida);
+  const [leida, setLeida] = useState(texto ? rev : -1); // al recargar la página no repite sola la carta que ya estaba
+  const hay = !!texto;
+  useEffect(() => {
+    if (!hay || !texto || !prendida || leida === rev) return;
+    const t = setTimeout(() => { setLeida(rev); leer(texto); }, 1000); // cuando la carta ya se dio vuelta
+    return () => clearTimeout(t);
+  }, [rev, hay, texto, prendida, leida]);
+  useEffect(() => callar, [rev, hay]); // otra carta, o se guardó la que estaba: deja de leer
+  if (!hayVoz()) return null;
+  const alternar = () => {
+    guardarVoz(!prendida);
+    setPrendida(!prendida);
+    if (prendida) callar();
+    else if (texto) { setLeida(rev); leer(texto); }
+  };
+  return (
+    <div className="fila lector">
+      {prendida && texto && <button className="btn chico" onClick={() => { setLeida(rev); leer(texto); }}>🔊 Escuchar de nuevo</button>}
+      <button className="btn chico" onClick={alternar}>{prendida ? "Apagar la voz" : "🔊 Prender la voz"}</button>
     </div>
   );
 }
@@ -524,6 +577,13 @@ function Juego({ estado, miId, soyAnfitrion }: { estado: Estado; miId: string; s
     const t = setInterval(() => setFalta((s) => (s > 0 ? s - 1 : 0)), 1000);
     return () => clearInterval(t);
   }, [estado.rev, hayCarta]);
+  // en un solo dispositivo: lo que se lee en voz alta (a quién le toca, si es regalo o comodín, y la pregunta)
+  const pregunta = (solo && carta && TEXTO_EN_PERSONA[carta.id]) || (carta?.texto ?? textoCierre ?? "");
+  const aviso =
+    comodin === "todos" ? "Comodín. Esta pregunta la responden todos."
+    : comodin === "elegir" ? `${quien?.nombre ?? ""}. Comodín. Regalale esta pregunta a quien elijas.`
+    : comodin && responde ? `${quien?.nombre ?? ""}. Regalo para tu ${comodin}. Responde ${responde.nombre}.`
+    : quien ? `${quien.nombre}.` : "";
   const vueltaTxt =
     estado.vuelta <= vueltasDe(estado) ? `Vuelta ${estado.vuelta} de ${vueltasDe(estado)}` : `Vuelta ${estado.vuelta}`;
 
@@ -551,7 +611,7 @@ function Juego({ estado, miId, soyAnfitrion }: { estado: Estado; miId: string; s
         visible={hayCarta}
         tipo={carta ? `${TIPOS[carta.tipo].signo}  ${TIPOS[carta.tipo].nombre}` : textoCierre ? "Cierre" : ""}
         etiqueta={carta ? etapa.nombre : ""}
-        texto={(solo && carta && TEXTO_EN_PERSONA[carta.id]) || (carta?.texto ?? textoCierre ?? "")}
+        texto={pregunta}
         cinta={comodin ? TEXTO_COMODIN[comodin] : ""}
       />
 
@@ -594,6 +654,8 @@ function Juego({ estado, miId, soyAnfitrion }: { estado: Estado; miId: string; s
           <span className="muted">{soyAnfitrion ? "Elegí quién responde." : "Esperando la próxima carta…"}</span>
         ) : null}
       </div>
+
+      {solo && <Lector rev={estado.rev} texto={hayCarta ? `${aviso} ${pregunta}` : null} />}
 
       <div className="acciones">
         {guia ? (

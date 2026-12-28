@@ -246,7 +246,7 @@ const BASE: Carta[] = [
   c(3, "pensar", "¿Hay alguien en tu familia de quien no se habla? ¿Qué sabés de esa persona?", 32),
   c(3, "pensar", "¿Qué te dieron tus padres que recién ahora valorás?", 33),
   c(3, "pensar", "¿Qué etapa de tu vida todavía no terminaste de entender?", 34),
-  c(3, "sentir", "¿Qué sentís cuando mirás una foto tuya de cuando eras chico o chica?", 35),
+  c(3, "sentir", "¿Qué emoción se despierta en vos cuando mirás una fotografía de tu infancia? ¿Qué sentís al encontrarte con la mirada de ese niño o niña que alguna vez fuiste?", 35),
   c(3, "sentir", "¿Qué te emociona de tu propia historia cuando la mirás de lejos?", 36),
   c(3, "sentir", "¿A quién de tu familia te parecés más por dentro, y cómo te hace sentir eso?", 37),
   c(3, "sentir", "¿Qué te gustaría decirle a alguien que ya no está?", 38),

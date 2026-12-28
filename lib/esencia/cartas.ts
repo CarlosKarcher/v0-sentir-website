@@ -79,7 +79,7 @@ const BASE: Carta[] = [
   c(0, "sentir", "¿Qué comida te transporta a otro momento de tu vida, y qué sentís al recordarlo?", 15),
   c(0, "pensar", "Si pudieras vivir un año en otro lugar del mundo, ¿dónde sería y por qué?", 16),
   c(0, "accionar", "Mostrá o contá un talento tuyo que casi nadie conoce.", 17),
-  c(0, "pensar", "¿Qué te gustaba ser de grande cuando eras chico o chica?", 18),
+  c(0, "pensar", "¿Qué soñabas ser de grande cuando eras niño o niña?", 18),
   c(0, "sentir", "¿Qué te trae calma cuando el día se pone pesado?", 19),
   c(0, "sentir", "¿Quién fue la última persona que te hizo sentir bien con un gesto simple?", 20),
   c(0, "sentir", "¿Qué estación del año se parece más a cómo estás hoy?", 21),

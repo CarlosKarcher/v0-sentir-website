@@ -162,7 +162,7 @@ const BASE: Carta[] = [
   c(1, "accionar", "Completá en voz alta: «Me siento más yo cuando…».", 48),
 
   // ---------- 3 · Sentirnos (más profundo) ----------
-  c(2, "pensar", "Cuando eras niño o niña, ¿qué emoción no estaba permitido mostrar en tu casa?", 1),
+  c(2, "pensar", "¿Qué emoción aprendiste a callar o reprimir durante tu infancia porque no estaba permitido expresarla en tu hogar?", 1),
   c(2, "pensar", "¿Qué herida sigue doliendo aunque digas que ya la superaste?", 2),
   c(2, "pensar", "¿De qué tenés miedo que se enteren los demás si te muestran tal cual sos?", 3),
   c(2, "pensar", "¿Qué necesitaste de tu madre o de tu padre y nunca recibiste?", 4),

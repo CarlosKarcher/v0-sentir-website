@@ -895,7 +895,7 @@ function Carta({ rev, visible, tipo, etiqueta, texto, dorso, cinta }: { rev: num
             <span>{mostrado.tipo}</span>
             <span>{mostrado.etiqueta}</span>
           </div>
-          <div className="pregunta">{mostrado.texto}</div>
+          <div className={`pregunta ${mostrado.texto.length > 110 ? "larga" : ""}`}>{mostrado.texto}</div>
           <div className={`cinta ${mostrado.cinta ? "" : "vacia"}`}>{mostrado.cinta}</div>
           <div className="pie">{PERMITIR_PASO ? "Podés responder, pasar o simplemente escuchar." : "Respondé desde donde estés hoy."}</div>
         </div>

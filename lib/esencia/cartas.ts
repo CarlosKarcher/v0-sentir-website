@@ -63,7 +63,7 @@ const COMODINES_FIJOS: Record<string, Comodin> = {
 const BASE: Carta[] = [
   // ---------- 1 · Conocernos ----------
   c(0, "pensar", "¿Qué es algo de vos que pocas personas conocen?", 1),
-  c(0, "pensar", "¿Qué hacías de chico o chica que todavía te hace sonreír cuando lo recordás?", 2),
+  c(0, "pensar", "¿Qué hacías en tu infancia que todavía te hace sonreír cuando lo recordás?", 2),
   c(0, "pensar", "Si tuvieras que presentarte sin decir a qué te dedicás, ¿qué dirías?", 3),
   c(0, "sentir", "Mirá a las demás personas por un momento. ¿Con quién sentís que podrías tener algo en común? Contale por qué.", 4),
   c(0, "sentir", "Contá un lugar donde te sentís en casa, y qué lo hace especial.", 5),

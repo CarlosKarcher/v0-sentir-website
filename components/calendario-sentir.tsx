@@ -323,7 +323,7 @@ const EVENTS_BY_YEAR: Record<number, DayEvent[]> = {
 }
 
 const YEAR_ACTUAL = 2027
-// Los años anteriores solo los ven los administradores
+// Los años anteriores los ven todos los usuarios que ingresaron con su email
 const YEARS = [2026, YEAR_ACTUAL]
 
 function getFirstWeekday(year: number, month: number): number {
@@ -441,10 +441,11 @@ function MonthCalendar({
 }
 
 export function CalendarioSentir() {
-  const { esAdmin } = useUser()
+  const { estado } = useUser()
+  const logueado = estado === "registrado"
   const [yearElegido, setYear] = useState(YEAR_ACTUAL)
-  const year = esAdmin ? yearElegido : YEAR_ACTUAL
-  const yearsVisibles = esAdmin ? YEARS : [YEAR_ACTUAL]
+  const year = logueado ? yearElegido : YEAR_ACTUAL
+  const yearsVisibles = logueado ? YEARS : [YEAR_ACTUAL]
   const [tooltip, setTooltip] = useState<TooltipState>({ visible: false, label: "", x: 0, y: 0 })
 
   const rows = [

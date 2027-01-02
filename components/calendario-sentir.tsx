@@ -370,15 +370,15 @@ function MonthCalendar({
   }
 
   return (
-    <div className="bg-card border border-border rounded-xl p-3 shadow-sm flex-1 min-w-0">
-      <h3 className="text-center font-semibold text-sm mb-2 text-foreground">
+    <div className="bg-card border border-border rounded-xl p-1 sm:p-3 shadow-sm flex-1 min-w-0">
+      <h3 className="text-center font-semibold text-xs sm:text-sm mb-1 sm:mb-2 text-foreground">
         {MONTHS_ES[monthIndex]}
       </h3>
 
       {/* Day headers */}
       <div className="grid grid-cols-7 mb-1">
         {DAYS_ES.map((d) => (
-          <div key={d} className="text-center text-[10px] font-medium text-muted-foreground py-0.5">
+          <div key={d} className="text-center text-[7px] sm:text-[10px] font-medium text-muted-foreground py-0.5">
             {d}
           </div>
         ))}
@@ -396,7 +396,7 @@ function MonthCalendar({
           return (
             <div
               key={idx}
-              className={`relative flex flex-col items-center justify-center rounded-full aspect-square text-[11px] font-medium transition-all cursor-default select-none mx-px my-px
+              className={`relative flex flex-col items-center justify-center rounded-full aspect-square text-[8px] sm:text-[11px] font-medium transition-all cursor-default select-none sm:mx-px my-px
                 ${!day ? "invisible" : ""}
                 ${hasEvent ? `${evType!.bg} ${evType!.text} shadow-sm scale-105` : "hover:bg-muted text-foreground"}
               `}
@@ -415,16 +415,16 @@ function MonthCalendar({
             >
               {showFire ? (
                 <>
-                  <span className="leading-none text-[10px]">{day}</span>
+                  <span className="leading-none text-[7px] sm:text-[10px]">{day}</span>
                   {isPast
-                    ? <span className="leading-none text-[10px] font-bold">✓</span>
-                    : <img src="/fuego-de-sentir.png" alt="" className="w-3 h-3 object-contain" />
+                    ? <span className="leading-none text-[7px] sm:text-[10px] font-bold">✓</span>
+                    : <img src="/fuego-de-sentir.png" alt="" className="w-1.5 h-1.5 sm:w-3 sm:h-3 object-contain" />
                   }
                 </>
               ) : hasEvent && isPast ? (
                 <>
-                  <span className="leading-none text-[10px]">{day}</span>
-                  <span className="leading-none text-[10px] font-bold">✓</span>
+                  <span className="leading-none text-[7px] sm:text-[10px]">{day}</span>
+                  <span className="leading-none text-[7px] sm:text-[10px] font-bold">✓</span>
                 </>
               ) : (
                 day
@@ -507,7 +507,7 @@ export function CalendarioSentir() {
         {/* Calendar grid — 3 months per row */}
         <div className="space-y-4">
           {rows.map((group, rowIdx) => (
-            <div key={rowIdx} className="flex gap-3 sm:gap-4">
+            <div key={rowIdx} className="flex gap-1.5 sm:gap-4">
               {group.map((monthIndex) => (
                 <MonthCalendar
                   key={`${year}-${monthIndex}`}

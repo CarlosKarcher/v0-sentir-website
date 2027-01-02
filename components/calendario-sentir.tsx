@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { useUser } from "@/lib/user-context"
 
 const MONTHS_ES = [
   "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
@@ -321,7 +322,9 @@ const EVENTS_BY_YEAR: Record<number, DayEvent[]> = {
   2027: CALENDAR_EVENTS_2027,
 }
 
-const YEARS = [2026, 2027]
+const YEAR_ACTUAL = 2027
+// Los años anteriores solo los ven los administradores
+const YEARS = [2026, YEAR_ACTUAL]
 
 function getFirstWeekday(year: number, month: number): number {
   const day = new Date(year, month, 1).getDay()
@@ -438,7 +441,10 @@ function MonthCalendar({
 }
 
 export function CalendarioSentir() {
-  const [year, setYear] = useState(2026)
+  const { esAdmin } = useUser()
+  const [yearElegido, setYear] = useState(YEAR_ACTUAL)
+  const year = esAdmin ? yearElegido : YEAR_ACTUAL
+  const yearsVisibles = esAdmin ? YEARS : [YEAR_ACTUAL]
   const [tooltip, setTooltip] = useState<TooltipState>({ visible: false, label: "", x: 0, y: 0 })
 
   const rows = [
@@ -473,7 +479,7 @@ export function CalendarioSentir() {
 
         {/* Year tabs */}
         <div className="flex justify-center gap-2 mb-8">
-          {YEARS.map((y) => (
+          {yearsVisibles.map((y) => (
             <button
               key={y}
               type="button"
